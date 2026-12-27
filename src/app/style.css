@@ -21,8 +21,6 @@ aside {
 }
 strong,
 button,
-.file,
-footer p,
 .tools label,
 .summary,
 header,
@@ -47,7 +45,6 @@ strong svg,
   border-radius: 12px;
 }
 button,
-.file,
 select,
 input,
 textarea {
@@ -59,13 +56,11 @@ textarea {
   max-width: 100%;
 }
 button,
-.file,
 select,
 input[type="file"] {
   cursor: pointer;
 }
-button,
-.file {
+button {
   font-weight: 600;
   color: #555269;
   display: inline-flex;
@@ -74,7 +69,6 @@ button:disabled {
   opacity: 0.55;
 }
 button:hover,
-.file:hover,
 button[aria-pressed="true"],
 .banner {
   background: #eeeaff;
@@ -85,27 +79,12 @@ svg {
   height: 19px;
   flex-shrink: 0;
 }
-nav button,
-footer button,
-.file {
+nav button {
   width: 100%;
   border: 0;
   margin: 2px 0;
 }
-footer {
-  margin-top: auto;
-}
-.file {
-  position: relative;
-  overflow: hidden;
-}
-.file input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
 :focus-visible,
-.file:focus-within,
 .tools label:focus-within {
   outline: 3px solid #977dff;
 }
@@ -140,10 +119,6 @@ p,
   font-size: 14px;
   line-height: 1.55;
   margin: 9px 0;
-}
-footer p {
-  margin: 22px 12px 0;
-  font-size: 13px;
 }
 .primary {
   background: var(--violet);
@@ -290,21 +265,15 @@ dialog select {
     margin: 0 0 15px;
     padding: 0;
   }
-  nav,
-  footer {
+  nav {
     display: flex;
     flex-wrap: wrap;
   }
-  nav button,
-  footer button,
-  .file {
+  nav button {
     width: auto;
     font-size: 13px;
     padding: 9px 7px;
     gap: 4px;
-  }
-  footer p {
-    margin: 0 6px;
   }
   main {
     padding: 24px 4%;
@@ -322,4 +291,93 @@ dialog select {
   h1 {
     font-size: 30px;
   }
+}
+.ask,
+.insight,
+.prompts button {
+  color: #5136b2;
+  background: #f0ecff;
+  border-color: #dcd4fa;
+}
+.insight {
+  padding: 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.insight b,
+.matches b {
+  display: block;
+  margin-bottom: 4px;
+}
+.chat {
+  overflow-wrap: anywhere;
+}
+.prompts,
+.chat form {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0;
+}
+.prompts {
+  flex-wrap: wrap;
+}
+.prompts button,
+.chat details button {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 18px;
+}
+.chat summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: #6043cf;
+}
+.chat .question {
+  margin: 18px 0 12px auto;
+  width: fit-content;
+  max-width: 87%;
+  background: #6043cf;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 16px 16px 2px 16px;
+}
+.matches {
+  display: grid;
+  gap: 7px;
+  max-height: 37dvh;
+  overflow: auto;
+}
+.matches button {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  padding: 9px;
+  min-width: 0;
+}
+.matches span {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  font-size: 13px;
+}
+.matches img {
+  width: 72px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 0;
+}
+.chat form {
+  margin-bottom: 0;
+}
+.chat input {
+  margin: 0;
+  min-width: 0;
+}
+.cards .excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
 }

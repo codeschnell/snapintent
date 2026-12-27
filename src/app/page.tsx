@@ -8,15 +8,17 @@ import {
   ListChecks,
   Gem,
   Plus,
-  HardDrive,
-  Download,
-  Upload,
   X,
   Trash2,
   Sparkles,
   ArrowUpRight,
+  MessageCircle,
+  Send,
 } from "lucide-react";
-import { library, check, demo, backup, restore, shot } from "../lib/library";
+import { readImage } from "../lib/scan";
+import { summarize } from "../lib/insights";
+import { answer } from "../lib/rules";
+import { library, check, demo, shot, markViewed } from "../lib/library";
 import { categories, search, reason, predict, type Shot } from "../lib/rules";
 
 function Preview({ row }: { row: Shot }) {
@@ -56,6 +58,114 @@ function Dialog({
     </dialog>
   );
 }
+function Chat({
+  rows,
+  close,
+  select,
+  scanning,
+}: {
+  rows: Shot[];
+  close: () => void;
+  select: (row: Shot) => void;
+  scanning: string[];
+}) {
+  const [history, ask] = useState<string[]>([]);
+  const [draft, type] = useState("");
+  const last = history.at(-1);
+  const matches = last ? answer(rows, last) : [];
+  const unread = rows.filter((s) => !s.text.trim()).length;
+  function submit(value: string) {
+    if (!value.trim()) return;
+    ask((old) => [...old.slice(-4), value.trim()]);
+    type("");
+  }
+  return (
+    <Dialog close={close}>
+      <h2>Ask SnapIntent</h2>
+      <p>
+        Search your whole gallery by text, topic or code patterns. Everything
+        stays on this device.
+      </p>
+      <div className="chat">
+        <div className="prompts">
+          {["Show code snippets", "Find internships", "Show receipts"].map(
+            (s) => (
+              <button key={s} onClick={() => submit(s)}>
+                {s}
+              </button>
+            ),
+          )}
+        </div>
+        {history.length > 1 && (
+          <details>
+            <summary>Recent questions</summary>
+            {history.slice(0, -1).map((q, i) => (
+              <button key={i} onClick={() => submit(q)}>
+                {q}
+              </button>
+            ))}
+          </details>
+        )}
+        {last && (
+          <>
+            <p className="question">{last}</p>
+            <p role="status">
+              {matches.length
+                ? "Found " +
+                  matches.length +
+                  " matching screenshot" +
+                  (matches.length === 1 ? "" : "s") +
+                  "."
+                : "No matches yet. Try a company, a keyword or “code snippets”."}
+            </p>
+            <div className="matches">
+              {matches.map((s) => (
+                <button
+                  key={s.id}
+                  disabled={scanning.includes(s.id)}
+                  onClick={() => select(s)}
+                >
+                  <Preview row={s} />
+                  <span>
+                    <b>{s.name}</b>
+                    {summarize(s.text) || s.ocr}
+                  </span>
+                  <ArrowUpRight />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {unread > 0 && (
+          <p>
+            {unread} without text. Scans or manual edits can add more results.
+          </p>
+        )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(draft);
+          }}
+        >
+          <input
+            aria-label="Ask about your screenshots"
+            placeholder="What are you looking for?"
+            value={draft}
+            maxLength={300}
+            onChange={(e) => type(e.target.value)}
+          />
+          <button
+            className="primary"
+            aria-label="Send question"
+            disabled={!draft.trim()}
+          >
+            <Send />
+          </button>
+        </form>
+      </div>
+    </Dialog>
+  );
+}
 function Review({ initial, close }: { initial: Shot; close: () => void }) {
   const [row, set] = useState(initial),
     [error, fail] = useState(""),
@@ -66,23 +176,8 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
   }
   async function scan() {
     progress("Starting…");
-    let worker;
     try {
-      const { createWorker } = await import("tesseract.js");
-      const path = location.origin + "/ocr";
-      worker = await createWorker("eng", 1, {
-        workerPath: path + "/worker.min.js",
-        corePath: path,
-        langPath: path,
-        workerBlobURL: false,
-        logger: (m) =>
-          progress(m.status + " " + Math.round(m.progress * 100) + "%"),
-        errorHandler: () => fail("Scan failed. Retry or type below."),
-      });
-      const {
-        data: { text },
-      } = await worker.recognize(row.image);
-      if (!text.trim()) throw Error();
+      const text = await readImage(row.image, progress);
       if (!row.text || confirm("Replace your current text with the scan?"))
         update({
           text,
@@ -101,7 +196,6 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
       fail("Scan failed. Retry or type below.");
     } finally {
       progress("");
-      await worker?.terminate();
     }
   }
   async function save(status: Shot["status"]) {
@@ -123,6 +217,10 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
     <Dialog close={close}>
       <h2>Review screenshot</h2>
       <Preview row={row} />
+      <p className="insight">
+        <b>Summary</b>{" "}
+        {summarize(row.text) || "Scan or type text below to see a summary."}
+      </p>
       <fieldset disabled={!!busy}>
         <button onClick={scan}>
           <ScanLine />
@@ -226,6 +324,9 @@ export default function Home() {
     [current, open] = useState<Shot>(),
     [batch, stage] = useState<Shot[]>([]),
     [upload, show] = useState(false),
+    [chat, toggle] = useState(false),
+    [scanning, queue] = useState<string[]>([]),
+    [scanLabel, label] = useState(""),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
@@ -286,13 +387,56 @@ export default function Home() {
     show(false);
     fail("");
   }
+  function select(s: Shot) {
+    markViewed(s.id)
+      .then((viewed) => {
+        if (viewed) open({ ...s, viewed });
+      })
+      .catch(() => fail("Cannot open screenshot. Check storage."));
+  }
+  async function importBatch() {
+    await library.db.transaction("rw", library, () => library.bulkAdd(batch));
+    cancel();
+    go(0);
+    queue(batch.map((s) => s.id));
+    try {
+      for (const row of batch) {
+        label("Starting scan…");
+        let text = "";
+        try {
+          text = await readImage(row.image, label);
+        } catch {
+          /* Keep the original for manual review. */
+        }
+        await library
+          .where("id")
+          .equals(row.id)
+          .modify((saved) => {
+            if (
+              saved.text ||
+              saved.ocr !== "Ready to scan" ||
+              saved.status !== "suggested"
+            )
+              return;
+            saved.ocr = text ? "Scanned" : "Scan failed · Open to retry";
+            if (text) {
+              const { category, title, due } = predict(text);
+              Object.assign(saved, { text, category, title, due });
+            }
+          });
+        queue((ids) => ids.slice(1));
+      }
+    } finally {
+      queue([]);
+    }
+  }
   return (
     <div
       className="shell"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        if (!busy && !current) files(Array.from(e.dataTransfer.files));
+        if (!busy && !current && !chat) files(Array.from(e.dataTransfer.files));
       }}
     >
       <aside>
@@ -308,28 +452,6 @@ export default function Home() {
             </button>
           ))}
         </nav>
-        <footer>
-          <button disabled={busy} onClick={() => run(() => backup(all))}>
-            <Download />
-            Backup
-          </button>
-          <label className="file">
-            <Upload />
-            Restore
-            <input
-              type="file"
-              accept=".json"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) run(() => restore(f));
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <p>
-            <HardDrive /> This browser only
-          </p>
-        </footer>
       </aside>
       <main>
         <header>
@@ -343,11 +465,26 @@ export default function Home() {
                   : "Upcoming deadlines, older tasks and unopened screenshots."}
             </p>
           </div>
-          <button className="primary" onClick={() => show(true)}>
-            <Plus />
-            Add screenshots
-          </button>
+          <div className="flex gap-2 flex-wrap">
+            <button className="ask" onClick={() => toggle(true)}>
+              <MessageCircle />
+              Ask SnapIntent
+            </button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => show(true)}
+            >
+              <Plus />
+              Add screenshots
+            </button>
+          </div>
         </header>
+        {!!scanning.length && (
+          <p role="status">
+            Scanning locally · {scanning.length} remaining · {scanLabel}
+          </p>
+        )}
         {!!gems.length && !view && (
           <button className="banner" onClick={() => go(2)}>
             <Gem />
@@ -434,13 +571,8 @@ export default function Home() {
               {results.map((s) => (
                 <button
                   key={s.id}
-                  onClick={() =>
-                    run(async () => {
-                      const viewed = Date.now();
-                      await library.update(s.id, { viewed });
-                      open({ ...s, viewed });
-                    })
-                  }
+                  disabled={scanning.includes(s.id)}
+                  onClick={() => select(s)}
                 >
                   <Preview row={s} />
                   <span>
@@ -452,6 +584,12 @@ export default function Home() {
                         : s.status}
                   </span>
                   <b>{view === 1 ? s.title || s.name : s.name}</b>
+                  <span className="excerpt">
+                    {summarize(s.text) ||
+                      (scanning.includes(s.id)
+                        ? "Reading text…"
+                        : "Open to scan or enter text")}
+                  </span>
                   <span>
                     {s.status === "pending" && s.due
                       ? "Due " + s.due
@@ -463,6 +601,14 @@ export default function Home() {
           </>
         )}
       </main>
+      {chat && (
+        <Chat
+          rows={all}
+          close={() => toggle(false)}
+          select={select}
+          scanning={scanning}
+        />
+      )}
       {current && (
         <Review
           initial={current}
@@ -481,6 +627,8 @@ export default function Home() {
           <h2>Add screenshots</h2>
           <p>
             Drop images or choose files. PNG, JPEG or WebP up to 10 MB each.
+            After saving, keep this tab open while text is scanned and
+            summarized locally.
           </p>
           <input
             type="file"
@@ -499,15 +647,7 @@ export default function Home() {
           <button
             className="primary"
             disabled={busy || !batch.length}
-            onClick={() =>
-              run(async () => {
-                await library.db.transaction("rw", library, () =>
-                  library.bulkAdd(batch),
-                );
-                cancel();
-                go(0);
-              })
-            }
+            onClick={() => run(importBatch)}
           >
             Save to gallery
           </button>{" "}

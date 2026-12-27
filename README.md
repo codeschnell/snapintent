@@ -18,7 +18,7 @@ npm.cmd run build
 npm.cmd start
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). Stop the foreground server with Ctrl+C. For development use `npm.cmd run dev` with port 3000 free. Use the same browser, profile and address to see the same library. Clearing site data may erase it. Backups include the images and text. Keep them private.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Stop the foreground server with Ctrl+C. For development use `npm.cmd run dev` with port 3000 free. Use the same browser, profile and address to see the same library. Clearing site data may erase it.
 
 ## Try the reference journey
 
@@ -26,6 +26,14 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). Stop the foreground server with Ct
 2. Review the text, category and date. **Use suggestions from text** refreshes the proposed fields. Verify **15 Jan 2027** before selecting **Confirm task**.
 3. Refresh and search for **Fern Stdio**. Check **Tasks** and mark it complete. Forgotten Gems uses today's date. The browser test fixes the date to 13 Jan 2027.
 4. Try **Add screenshots** with synthetic PNG, JPEG or WebP files up to 10 MiB each. Save the preview, open it, scan, and save edits. A failed scan can be retried or replaced by manual text.
+
+## Ask SnapIntent
+
+After saving an upload, keep the tab open while the browser scans each image. Short summaries quote selected lines from recognized text. For older unscanned screenshots, open the image, scan it and save edits. If a scan fails, retry or enter the text yourself.
+
+Choose **Ask SnapIntent** and try “Show me all screenshots with code snippets” or “Find internships”. The chat searches the whole local library. It matches common programming syntax even when the category is Learning. New Python samples include a sorting example. Existing samples are preserved.
+
+This is a rule-based search with no API key, paid service or model download. OCR can miss punctuation and the rules can miss unfamiliar syntax. Check the original image. Editing the saved text updates the summary and search results. Closing the chat clears its questions.
 
 ## Contribute
 

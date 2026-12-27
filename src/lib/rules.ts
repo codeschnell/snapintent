@@ -1,4 +1,5 @@
 import Fuse from "fuse.js";
+import { snippet, summarize, question } from "./insights";
 const cues = {
   Career: ["internship", "apply by", "hiring", "resume"],
   Shopping: ["headphones", "sale", "discount", "buy now"],
@@ -40,8 +41,13 @@ export function predict(text: string) {
       };
     })
     .sort((a, b) => b.score - a.score);
+  const code = snippet(text);
   const category =
-    ranked[0].score > ranked[1].score ? ranked[0].name : "Uncertain";
+    ranked[0].score > ranked[1].score
+      ? ranked[0].name
+      : code && !ranked[0].score
+        ? "Development"
+        : "Uncertain";
   const dates = [
     ...text.matchAll(
       /\b(Apply by|Workshop on|Event on)\s+(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/gi,
@@ -67,7 +73,7 @@ export function predict(text: string) {
     title: suggestions[categories.indexOf(category)],
     due: category === "Career" ? date(false) : "",
     event: date(true),
-    hits: ranked.flatMap((r) => r.hits),
+    hits: ranked.flatMap((r) => r.hits).concat(code ? ["code snippet"] : []),
   };
 }
 export function day(time: number) {
@@ -106,11 +112,28 @@ export function reason(s: Shot, now: number) {
 export function search(shots: Shot[], q: string) {
   return q.trim()
     ? new Fuse(shots, {
-        keys: ["name", "text", "title", "category"],
+        keys: [
+          "name",
+          "text",
+          "title",
+          "category",
+          { name: "summary", getFn: (s: Shot) => summarize(s.text) },
+        ],
         threshold: 0.34,
         ignoreLocation: true,
       })
         .search(q.trim())
         .map((r) => r.item)
     : shots;
+}
+export function answer(shots: Shot[], input: string) {
+  const { isCode, term } = question(input);
+  const candidates = isCode ? shots.filter((s) => snippet(s.text)) : shots;
+  if (
+    !term &&
+    !isCode &&
+    !/\b(screenshots?|images?|photos?|shots?)\b/i.test(input)
+  )
+    return [];
+  return search(candidates, term);
 }

@@ -1,8 +1,12 @@
 import Dexie, { type Table } from "dexie";
-import { predict, type Shot, categories, valid } from "./rules";
+import { predict, type Shot } from "./rules";
 const db = new Dexie("snapintent");
 db.version(1).stores({ shots: "id,uploaded" });
 export const library: Table<Shot, string> = db.table("shots");
+export async function markViewed(id: string) {
+  const viewed = Date.now();
+  return (await library.update(id, { viewed })) ? viewed : undefined;
+}
 export async function check(image: Blob) {
   if (
     !["image/png", "image/jpeg", "image/webp"].includes(image.type) ||
@@ -53,7 +57,13 @@ export const samples = [
     "#ddd3ff",
     "#47278e",
   ],
-  ["Python", "Sorting tutorial", "Practice with lists", "#c5e6ff", "#173e70"],
+  [
+    "Python",
+    "Sorting tutorial",
+    "print(sorted([3, 1, 2]))",
+    "#c5e6ff",
+    "#173e70",
+  ],
 ];
 export async function demo() {
   const rows = await Promise.all(
@@ -92,77 +102,4 @@ export async function demo() {
     for (const row of rows)
       if (!(await library.get(row.id))) await library.add(row);
   });
-}
-export async function backup(rows: Shot[]) {
-  if (
-    !confirm(
-      "This file contains private images and text. Keep it safe. Download?",
-    )
-  )
-    return;
-  const shots = await Promise.all(
-    rows.map(async (row) => {
-      const image = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result));
-        r.onerror = () => reject(Error("Cannot read image"));
-        r.readAsDataURL(row.image);
-      });
-      return { ...row, image };
-    }),
-  );
-  const file = new Blob([JSON.stringify({ version: 1, shots })]);
-  if (file.size > 64 * 1024 ** 2) throw Error("Backup exceeds 64 MB.");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
-  a.download = "snapintent-backup.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
-export async function restore(file: File) {
-  const bad = Error(
-    "Invalid or unsupported backup. Choose a SnapIntent v1 file under 64 MB.",
-  );
-  if (file.size > 64 * 1024 ** 2) throw bad;
-  const data = JSON.parse(await file.text());
-  if (data?.version !== 1 || !Array.isArray(data.shots)) throw bad;
-  const rows: Shot[] = [];
-  for (const s of data.shots) {
-    if (
-      !s ||
-      ![
-        "id",
-        "image",
-        "name",
-        "text",
-        "title",
-        "due",
-        "ocr",
-        "status",
-        "category",
-      ].every((k) => typeof s[k] === "string") ||
-      !s.id ||
-      rows.some((r) => r.id === s.id) ||
-      !categories.includes(s.category) ||
-      !["pending", "completed", "dismissed", "suggested"].includes(s.status) ||
-      (s.due && !valid(s.due)) ||
-      !Number.isFinite(s.uploaded) ||
-      [s.created, s.viewed].some(
-        (t) => t !== undefined && !Number.isFinite(t),
-      ) ||
-      !/^data:image\/(png|jpeg|webp);base64,/.test(s.image)
-    )
-      throw bad;
-    const image = await (await fetch(s.image)).blob();
-    await check(image);
-    rows.push({ ...s, image });
-  }
-  if (
-    confirm(
-      "Merge " +
-        rows.length +
-        " screenshots? Matching IDs will be overwritten.",
-    )
-  )
-    await db.transaction("rw", library, () => library.bulkPut(rows));
 }

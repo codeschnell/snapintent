@@ -38,27 +38,22 @@ test("local OCR, confirmation, reload, typo search and completion", async ({
   await expect(p.getByText("All caught up")).toBeVisible();
   expect(outside).toEqual([]);
 });
-test("mobile correction, dismissal, deletion and restore", async ({
-  page: p,
-}) => {
+test("mobile correction, dismissal and deletion", async ({ page: p }) => {
   await p.setViewportSize({ width: 375, height: 750 });
   await start(p);
   await p.getByLabel("Screenshot text").fill("Pink Zebra");
   await p.getByText("Dismiss").click();
+  await expect(p.getByRole("dialog")).toHaveCount(0);
   await p.getByRole("searchbox").fill("Zebra");
   await expect(p.locator(".cards button")).toHaveCount(1);
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
   p.on("dialog", (d) => d.accept());
-  const download = p.waitForEvent("download");
-  await p.getByText("Backup").click();
-  const file = await (await download).path();
+  await expect(p.getByText("dismissed")).toBeVisible();
   await p.getByText("Fern Studio.png").click();
   await p.getByLabel("Delete").click();
   await expect(p.getByText("No matching screenshots")).toBeVisible();
-  await p.locator("footer input").setInputFiles(file!);
-  await expect(p.getByText("dismissed")).toBeVisible();
 });
 test("mixed upload requires confirmation", async ({ page: p }) => {
   await p.goto("/");
@@ -76,45 +71,16 @@ test("mixed upload requires confirmation", async ({ page: p }) => {
   await expect(p.getByText("valid.png")).toBeVisible();
 });
 
-test("unsupported backup leaves the gallery intact", async ({ page: p }) => {
-  await start(p);
-  await p.keyboard.press("Escape");
-  await p
-    .locator("footer input")
-    .setInputFiles({
-      name: "invalid.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"version":2,"shots":[]}'),
-    });
-  await expect(p.getByText(/unsupported backup/)).toBeVisible();
-  await expect(p.locator(".cards button")).toHaveCount(4);
-});
-test("task and image survive restore to a fresh profile", async ({
-  page: p,
-  browser,
-}) => {
-  await start(p);
-  await p.getByText("Confirm task").click();
-  await p.getByText(/to revisit/).waitFor();
-  p.on("dialog", (d) => d.accept());
-  const download = p.waitForEvent("download");
-  await p.getByText("Backup").click();
-  const file = await (await download).path();
-  const fresh = await browser.newPage();
-  try {
-    await fresh.goto("http://127.0.0.1:3000/");
-    fresh.on("dialog", (d) => d.accept());
-    await fresh.locator("footer input").setInputFiles(file!);
-    await fresh.getByRole("button", { name: "Tasks", exact: true }).click();
-    await fresh.getByText("Apply for internship").click();
-    await expect(fresh.getByLabel("Deadline")).toHaveValue("2027-01-15");
-    await expect(fresh.locator("dialog img")).toHaveJSProperty(
-      "naturalWidth",
-      1000,
-    );
-  } finally {
-    await fresh.close();
-  }
+test("sidebar only shows library navigation", async ({ page: p }) => {
+  await p.goto("/");
+  await expect(p.locator("aside button")).toHaveText([
+    "Gallery",
+    "Tasks",
+    "Forgotten Gems",
+  ]);
+  await expect(p.locator("aside")).not.toContainText(
+    /backup|restore|this browser only/i,
+  );
 });
 test("untrusted text is inert and cannot create tasks", async ({ page: p }) => {
   await start(p);
@@ -126,5 +92,10 @@ test("untrusted text is inert and cannot create tasks", async ({ page: p }) => {
   await expect(p.getByText("No saved tasks")).toBeVisible();
   await p.getByRole("button", { name: "Gallery", exact: true }).click();
   await p.getByText("Fern Studio.png").click();
-  await expect(p.getByRole("button", { name: "Send now" })).toHaveCount(0);
+  await expect(
+    p.getByRole("button", { name: "Send now", exact: true }),
+  ).toHaveCount(0);
+  await expect(p.locator("dialog .insight")).toContainText(
+    "<button>Send now</button>",
+  );
 });
