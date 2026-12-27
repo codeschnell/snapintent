@@ -1,0 +1,40 @@
+{
+  "name": "snapintent",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "npm run assets && next dev --webpack -H 127.0.0.1",
+    "build": "npm run assets && next build --webpack",
+    "start": "http-server out -a 127.0.0.1 -p 3000 -c-1",
+    "test": "vitest run tests/unit",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "dexie": "4.4.7",
+    "dexie-react-hooks": "4.4.0",
+    "fuse.js": "7.5.0",
+    "tesseract.js": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "lucide-react": "1.96.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.12",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1",
+    "http-server": "14.1.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3"
+  }
+}

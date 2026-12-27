@@ -1,0 +1,325 @@
+@import "tailwindcss";
+:root {
+  color: #211e36;
+  background: #f8f8fc;
+  font:
+    15px Arial,
+    sans-serif;
+  --violet: #6043cf;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  min-height: 100vh;
+}
+aside {
+  background: white;
+  border-right: 1px solid #e6e4ef;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+}
+strong,
+button,
+.file,
+footer p,
+.tools label,
+.summary,
+header,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+  padding-left: 10px;
+  margin-bottom: 44px;
+}
+strong svg,
+.empty > svg {
+  background: var(--violet);
+  color: white;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 12px;
+}
+button,
+.file,
+select,
+input,
+textarea {
+  border-radius: 11px;
+  background: white;
+  padding: 12px 15px;
+  border: 1px solid #e3e1ee;
+  font-size: 14px;
+  max-width: 100%;
+}
+button,
+.file,
+select,
+input[type="file"] {
+  cursor: pointer;
+}
+button,
+.file {
+  font-weight: 600;
+  color: #555269;
+  display: inline-flex;
+}
+button:disabled {
+  opacity: 0.55;
+}
+button:hover,
+.file:hover,
+button[aria-pressed="true"],
+.banner {
+  background: #eeeaff;
+  color: #5639bd;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+nav button,
+footer button,
+.file {
+  width: 100%;
+  border: 0;
+  margin: 2px 0;
+}
+footer {
+  margin-top: auto;
+}
+.file {
+  position: relative;
+  overflow: hidden;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+:focus-visible,
+.file:focus-within,
+.tools label:focus-within {
+  outline: 3px solid #977dff;
+}
+main {
+  padding: 55px 5%;
+  min-width: 0;
+  width: 100%;
+  max-width: 1460px;
+  margin: auto;
+  margin-top: 0;
+}
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+h1 {
+  font-size: 36px;
+}
+h2 {
+  font-size: 24px;
+}
+header,
+.summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+p,
+.cards span {
+  color: #69667e;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+footer p {
+  margin: 22px 12px 0;
+  font-size: 13px;
+}
+.primary {
+  background: var(--violet);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 3px 9px #43309a22;
+}
+.primary:hover {
+  background: #4829ac;
+  color: white;
+}
+.tools {
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+.tools label {
+  flex: 1;
+  background: white;
+  border: 1px solid #e3e1ee;
+  border-radius: 11px;
+  padding-left: 15px;
+  color: #77738a;
+}
+.tools input {
+  outline: none;
+  border: none;
+  flex: 1;
+  min-width: 0;
+}
+.empty {
+  text-align: center;
+  border: 2px dashed #d8d3e9;
+  border-radius: 22px;
+  background: white;
+  padding: 80px 20px;
+}
+.empty > svg {
+  margin: 0 auto 22px;
+  width: 64px;
+  height: 64px;
+  padding: 17px;
+  border-radius: 20px;
+  background: #eeeaff;
+  color: var(--violet);
+}
+.empty p {
+  margin-bottom: 24px;
+}
+.summary {
+  margin-bottom: 14px;
+}
+.summary button {
+  background: none;
+  color: var(--violet);
+  border: none;
+}
+.cards {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
+}
+.cards button {
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 0 0 14px;
+  gap: 6px;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px #23204606;
+}
+.cards img {
+  width: 100%;
+  aspect-ratio: 5/3;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+.cards span,
+.cards b {
+  padding: 0 18px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.cards b {
+  color: #211e36;
+  font-weight: 600;
+  font-size: 17px;
+  margin-top: 6px;
+}
+small {
+  display: inline-block;
+  background: #efeafe;
+  color: #573cbb;
+  font: bold 12px Arial;
+  padding: 5px 9px;
+  border-radius: 7px;
+  margin-right: 6px;
+}
+dialog {
+  margin: auto;
+  padding: 25px;
+  border-radius: 20px;
+  width: min(530px, 94vw);
+  max-height: 91dvh;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #17123580;
+}
+dialog img {
+  max-height: 220px;
+  object-fit: contain;
+  margin: 20px auto;
+  border-radius: 10px;
+}
+dialog label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 14px 0;
+}
+dialog input,
+dialog textarea,
+dialog select {
+  display: block;
+  width: 100%;
+  font-weight: 400;
+  margin-top: 5px;
+}
+[role="alert"] {
+  color: #ae2138;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    padding: 15px;
+  }
+  strong {
+    margin: 0 0 15px;
+    padding: 0;
+  }
+  nav,
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  nav button,
+  footer button,
+  .file {
+    width: auto;
+    font-size: 13px;
+    padding: 9px 7px;
+    gap: 4px;
+  }
+  footer p {
+    margin: 0 6px;
+  }
+  main {
+    padding: 24px 4%;
+  }
+  .tools label {
+    flex-basis: 100%;
+  }
+  .tools select {
+    flex: 1;
+    padding: 11px 6px;
+  }
+  .empty {
+    padding: 45px 12px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}

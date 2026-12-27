@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+public/ocr/
+*.tsbuildinfo
+.env*
+*.key
+*.pem
+*.log
+playwright-report/
+test-results/
+coverage/
+private/
+*backup*.json
+.DS_Store
+
+next-env.d.ts
