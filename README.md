@@ -2,6 +2,12 @@
 
 Find a screenshot by a word you remember, check the details, and turn it into a task. This sample keeps a library in the current browser profile. See [the specification](SPEC.md) and [verification status](docs/05-test/sample.md).
 
+## Project vision
+
+Students should be able to find a saved opportunity by company name, verify the deadline on the original poster and decide what to do next without sharing their screenshots. SnapIntent aims to make that possible on one device with no account or paid service.
+
+The [problem statement](docs/01-understand/problem-statement.md) describes how to test this idea. Follow the [evidence log](evidence/README.md) for observed results and open questions.
+
 ## Run locally
 
 Tested on Windows with Node 24.24.0 and npm 8.4.0. From the repository root in PowerShell run

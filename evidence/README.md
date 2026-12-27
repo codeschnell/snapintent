@@ -1,0 +1,20 @@
+# SnapIntent evidence
+
+Start with the [project](../README.md), [specification](../SPEC.md) and [Day 1 setup log](daily-logs/day-01.md). The [sample verification report](../docs/05-test/sample.md) predates the daily build log.
+
+For each session, copy the [template](session-template.md) into daily-logs and update [model usage](model-usage.md). Record [controlled comparisons](experiments/README.md) separately. Use [synthetic screenshots](screenshots/README.md) only.
+
+## Working stage map
+
+| Stage | Evidence or next decision |
+| --- | --- |
+| Understand | [Problem and hypothesis](../docs/01-understand/problem-statement.md) |
+| Plan | Define the smallest release from observed retrieval problems. |
+| Design | Decide how to recover images and tasks together. |
+| Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) |
+| Test | [Sample results and limits](../docs/05-test/sample.md) |
+| Review | Check privacy, recovery and usability. |
+| Deploy | Verify a signed-out static preview. |
+| Automate | Record repeatable checks on a pull request. |
+
+The stage labels are provisional pending the workshop rubric.

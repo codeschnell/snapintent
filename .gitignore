@@ -11,6 +11,14 @@ playwright-report/
 test-results/
 coverage/
 private/
+raw-interviews/
+receipts/
+backups/
+*.pfx
+*.p12
+*.env
+evidence/screenshots/*
+!evidence/screenshots/README.md
 *backup*.json
 .DS_Store
 
