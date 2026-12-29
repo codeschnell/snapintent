@@ -11,7 +11,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Stage | Evidence or next decision |
 | --- | --- |
 | Understand | [Problem and hypothesis](../docs/01-understand/problem-statement.md) · [Day 2 interview guide](../docs/01-understand/day-02-interviews.md) · [Interim findings](../docs/01-understand/day-02-findings.md) · [Session status](daily-logs/day-02.md) |
-| Plan | Define the smallest release from observed retrieval problems. |
+| Plan | [Requirements](../docs/02-plan/day-04-prd.md) · [Local drafts](../docs/02-plan/backlog.md) · [Milestones](../docs/02-plan/milestones.md) · [₹0 checklist](../docs/02-plan/zero-cost.md) · [Day 4 results](daily-logs/day-04.md) |
 | Design | Decide how to recover images and tasks together. |
 | Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) |
 | Test | [Sample results and limits](../docs/05-test/sample.md) |

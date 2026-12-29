@@ -10,6 +10,8 @@ The [problem statement](docs/01-understand/problem-statement.md) describes how t
 
 ## Run locally
 
+See the [first release plan](docs/02-plan/day-04-prd.md) and [Day 4 results](evidence/daily-logs/day-04.md). Run `npm.cmd run test:e2e -- payment-challenge.spec.ts` after building to check covered payment retrieval.
+
 Tested on Windows with Node 24.24.0 and npm 8.4.0. From the repository root in PowerShell run
 
 ```powershell
