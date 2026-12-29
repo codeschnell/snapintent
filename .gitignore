@@ -2,6 +2,9 @@ node_modules/
 .next/
 out/
 public/ocr/
+public/vision/
+public/models/tinyclip/
+public/models/florence/
 *.tsbuildinfo
 .env*
 *.key

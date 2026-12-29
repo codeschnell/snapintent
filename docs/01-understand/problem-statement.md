@@ -1,5 +1,7 @@
-# Remembering what to do with a screenshot
+# Finding a screenshot by a detail you remember
 
-A student saves an internship poster and remembers the company weeks later. Can they find the right image quickly, check the deadline and see whether they already acted?
+Someone may remember a programming term, part of a scene or roughly how much they paid, yet struggle to locate the right screenshot by scrolling. Filing every screenshot takes effort. Showing previews of credentials or payments can expose information before someone has chosen to open it.
 
-The sample explores local text search, explicit task confirmation and reminders in the gallery. The need and time savings remain hypotheses until measured with participants. Compare retrieval times, completion and mistakes on equivalent tasks with and without SnapIntent.
+The [first three interviews](day-02-findings.md) support testing one problem first. Can someone retrieve the right screenshot using a remembered clue while keeping sensitive previews covered?
+
+The student looking for an internship poster by company remains our reference journey. Measure retrieval time, completion and mistakes in an ordinary gallery and on equivalent tasks in SnapIntent. Check deadline review and task confirmation separately. Faster retrieval and better follow-through remain hypotheses.

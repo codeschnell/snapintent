@@ -2,10 +2,12 @@
 const syntax =
   /\b(?:const|let|var|int|float|double|string|bool|auto)\s+\w+\s*(?:=|;|\()|\b(?:def|function|func|fn|void|class)\s+\w+\s*[(<{:]|\b(?:console\.log|print|printf|System\.out\.println|alert|range)\s*\(|\b(?:if|while|for)\s*\(.{1,100}\)\s*[{:]|\bfor\s+\w+\s+in\s+.+:|=>\s*\S|#include\s*[<"]|\bSELECT\b.+\bFROM\s+\w+|<\/(?:div|span|html|body|button|script|p)>|\b(?:return|import)\s+[\w.]+[;(]|\b\w+\s*=\s*(?:\w+\(|\[)|^\s*(?:from\s+\w+\s+import|import\s+\w+\s+from)\b/i;
 export function snippet(text: string) {
+  const typedCode =
+    /\b(?:new\s+\w+\s*(?:<.*?>)?\s*\(|HashMap\s*<|(?:let|const|var)\s+\w+\s*:\s*\w+|interface\s+\w+\s*\{|System\.out\.print\w*\s*\(|Console\.Write(?:Line)?\s*\(|std::\w+|cout\s*<<)|^\s*import\s+java\./i;
   return (
     text
       .split(/\r?\n/)
-      .find((line) => syntax.test(line))
+      .find((line) => syntax.test(line) || typedCode.test(line))
       ?.trim() || ""
   );
 }
@@ -63,8 +65,10 @@ export function question(input: string) {
     );
   const term = (isCode ? words.replace(code, "") : words)
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(/^(?:a|an) /, "");
   const plural: Record<string, string> = {
+    birds: "bird",
     receipts: "receipt",
     internships: "internship",
     invoices: "invoice",

@@ -8,7 +8,7 @@ For each session, copy the [template](session-template.md) into daily-logs and u
 
 | Stage | Evidence or next decision |
 | --- | --- |
-| Understand | [Problem and hypothesis](../docs/01-understand/problem-statement.md) |
+| Understand | [Problem and hypothesis](../docs/01-understand/problem-statement.md) · [Day 2 interview guide](../docs/01-understand/day-02-interviews.md) · [Interim findings](../docs/01-understand/day-02-findings.md) · [Session status](daily-logs/day-02.md) |
 | Plan | Define the smallest release from observed retrieval problems. |
 | Design | Decide how to recover images and tasks together. |
 | Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) |

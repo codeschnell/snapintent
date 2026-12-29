@@ -14,12 +14,72 @@ import {
   ArrowUpRight,
   MessageCircle,
   Send,
+  EyeOff,
+  CodeXml,
+  ScanSearch as ImageSearch,
 } from "lucide-react";
+import { analyze, similar, type Reference } from "../lib/visual";
+import { useVisualIndex, type SceneIndex } from "./useVisualIndex";
+import { useSceneSearch } from "./useSceneSearch";
+import {
+  language,
+  languages,
+  masked,
+  amountQuery,
+  splitTags,
+} from "../lib/retrieval";
 import { readImage } from "../lib/scan";
-import { summarize } from "../lib/insights";
-import { answer } from "../lib/rules";
+import { summaryFor } from "../lib/summary";
+import { ImageSummary } from "./ImageSummary";
 import { library, check, demo, shot, markViewed } from "../lib/library";
-import { categories, search, reason, predict, type Shot } from "../lib/rules";
+import {
+  answer,
+  categories,
+  classify,
+  hasTask,
+  search,
+  reason,
+  predict,
+  type Shot,
+} from "../lib/rules";
+
+function HiddenPreview({ pending = false }: { pending?: boolean }) {
+  return (
+    <>
+      <span className="cover">
+        <EyeOff aria-hidden="true" />
+      </span>
+      <span className="hidden-copy">
+        <b>Hidden screenshot</b>
+        {pending ? "Scanning locally…" : "Open to view"}
+      </span>
+    </>
+  );
+}
+function Metadata({ row }: { row: Shot }) {
+  const lang = language(row);
+  const labels = row.visual?.labels.filter((l) => !row.tags?.includes(l)) ?? [];
+  if (!lang && !row.tags?.length && !labels.length) return null;
+  return (
+    <span className="metadata">
+      {lang && (
+        <small>
+          <CodeXml />
+          {lang === "Unknown" ? "Code" : lang}
+        </small>
+      )}
+      {row.tags?.map((t) => (
+        <small key={t}>#{t}</small>
+      ))}
+      {labels.map((label) => (
+        <small className="detected" key={"object-" + label}>
+          <ScanLine />
+          {label}
+        </small>
+      ))}
+    </span>
+  );
+}
 
 function Preview({ row }: { row: Shot }) {
   const ref = useRef<HTMLImageElement>(null);
@@ -58,13 +118,43 @@ function Dialog({
     </dialog>
   );
 }
+function SceneStatus({ scene }: { scene: ReturnType<typeof useSceneSearch> }) {
+  if (!scene.enabled) return null;
+  return (
+    <div className="scene-status" aria-live="polite">
+      <ImageSearch aria-hidden="true" />
+      <span>
+        {scene.failed
+          ? "Image comparison paused. Text and label search still work."
+          : scene.pending
+            ? scene.ready
+              ? `Analyzing images locally · ${scene.total - scene.remaining} of ${scene.total}`
+              : "Preparing visual search on this device…"
+            : scene.showAll
+              ? "Closest images first · Includes weaker matches"
+              : `Compared ${scene.compared} ${scene.compared === 1 ? "image" : "images"} · ${scene.matches.size} matched by appearance`}
+      </span>
+      {scene.failed ? (
+        <button onClick={scene.retry}>Retry visual search</button>
+      ) : (
+        !scene.pending && (
+          <button onClick={scene.toggle}>
+            {scene.showAll ? "Show matches only" : "Rank all by appearance"}
+          </button>
+        )
+      )}
+    </div>
+  );
+}
 function Chat({
   rows,
+  index,
   close,
   select,
   scanning,
 }: {
   rows: Shot[];
+  index: SceneIndex;
   close: () => void;
   select: (row: Shot) => void;
   scanning: string[];
@@ -72,8 +162,13 @@ function Chat({
   const [history, ask] = useState<string[]>([]);
   const [draft, type] = useState("");
   const last = history.at(-1);
-  const matches = last ? answer(rows, last) : [];
-  const unread = rows.filter((s) => !s.text.trim()).length;
+  const scene = useSceneSearch(
+    rows,
+    last ? answer(rows, last) : [],
+    last ?? "",
+    index,
+  );
+  const matches = scene.results;
   function submit(value: string) {
     if (!value.trim()) return;
     ask((old) => [...old.slice(-4), value.trim()]);
@@ -83,18 +178,24 @@ function Chat({
     <Dialog close={close}>
       <h2>Ask SnapIntent</h2>
       <p>
-        Search your whole gallery by text, topic or code patterns. Everything
-        stays on this device.
+        Describe what you remember seeing, or search text, code, payments and
+        tags. Hidden results stay covered until opened.
       </p>
       <div className="chat">
         <div className="prompts">
-          {["Show code snippets", "Find internships", "Show receipts"].map(
-            (s) => (
-              <button key={s} onClick={() => submit(s)}>
-                {s}
-              </button>
-            ),
-          )}
+          {[
+            "A white animal flying in a blue sky",
+            "Show birds",
+            "Show code snippets",
+            "Code with HashMap",
+            "Paid around ₹60,000",
+            "Show receipts",
+            "#bird and #flower",
+          ].map((s) => (
+            <button key={s} onClick={() => submit(s)}>
+              {s}
+            </button>
+          ))}
         </div>
         {history.length > 1 && (
           <details>
@@ -109,14 +210,20 @@ function Chat({
         {last && (
           <>
             <p className="question">{last}</p>
+            {amountQuery(last) && <p>{amountQuery(last)?.label}</p>}
+            <SceneStatus scene={scene} />
             <p role="status">
-              {matches.length
-                ? "Found " +
-                  matches.length +
-                  " matching screenshot" +
-                  (matches.length === 1 ? "" : "s") +
-                  "."
-                : "No matches yet. Try a company, a keyword or “code snippets”."}
+              {scene.showAll
+                ? "All images ranked by visual similarity"
+                : matches.length
+                  ? "Found " +
+                    matches.length +
+                    " matching screenshot" +
+                    (matches.length === 1 ? "" : "s") +
+                    "."
+                  : scene.pending
+                    ? "Looking for visual matches…"
+                    : "No matches yet. Try another description or keyword."}
             </p>
             <div className="matches">
               {matches.map((s) => (
@@ -125,21 +232,26 @@ function Chat({
                   disabled={scanning.includes(s.id)}
                   onClick={() => select(s)}
                 >
-                  <Preview row={s} />
-                  <span>
-                    <b>{s.name}</b>
-                    {summarize(s.text) || s.ocr}
-                  </span>
+                  {masked(s) ? (
+                    <HiddenPreview pending={scanning.includes(s.id)} />
+                  ) : (
+                    <>
+                      <Preview row={s} />
+                      <span>
+                        <b>{s.name}</b>
+                        {summaryFor(s) ||
+                          (scene.matches.has(s.id)
+                            ? "Matched by appearance"
+                            : s.ocr)}
+                        <Metadata row={s} />
+                      </span>
+                    </>
+                  )}
                   <ArrowUpRight />
                 </button>
               ))}
             </div>
           </>
-        )}
-        {unread > 0 && (
-          <p>
-            {unread} without text. Scans or manual edits can add more results.
-          </p>
         )}
         <form
           onSubmit={(e) => {
@@ -166,11 +278,29 @@ function Chat({
     </Dialog>
   );
 }
-function Review({ initial, close }: { initial: Shot; close: () => void }) {
+function Review({
+  initial,
+  close,
+  findSimilar,
+}: {
+  initial: Shot;
+  close: () => void;
+  findSimilar: (ref: Reference) => void;
+}) {
   const [row, set] = useState(initial),
     [error, fail] = useState(""),
     [busy, progress] = useState("");
-  const hints = predict(row.text);
+  const hints = classify(row.text);
+  const attached = hasTask(row);
+  const [task, editTask] = useState<{ title: string; due: string }>();
+  const [tags, editTags] = useState(() => initial.tags?.join(", ") ?? "");
+  const edited =
+    row.summaryOverride !== initial.summaryOverride ||
+    row.text !== initial.text ||
+    row.privacy !== initial.privacy ||
+    row.language !== initial.language ||
+    row.category !== initial.category ||
+    tags !== (initial.tags?.join(", ") ?? "");
   function update(changes: Partial<Shot>) {
     set((old) => ({ ...old, ...changes }));
   }
@@ -178,17 +308,18 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
     progress("Starting…");
     try {
       const text = await readImage(row.image, progress);
+      if (!text) {
+        fail("No readable text found. You can still search by image.");
+        return;
+      }
       if (!row.text || confirm("Replace your current text with the scan?"))
         update({
           text,
           ocr: "Scanned",
           ...(!row.text &&
           row.ocr === "Ready to scan" &&
-          row.status === "suggested" &&
-          !row.title &&
-          row.category === "Uncertain" &&
-          !row.due
-            ? predict(text)
+          row.category === "Uncertain"
+            ? { category: classify(text).category }
             : {}),
         });
       fail("");
@@ -198,30 +329,170 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
       progress("");
     }
   }
-  async function save(status: Shot["status"]) {
-    if (status === "pending" && !row.title.trim())
-      return fail("Enter a task title first.");
+  async function save(
+    taskChanges: Pick<Shot, "status" | "title" | "due" | "created"> = {},
+  ) {
     try {
-      await library.put({
-        ...row,
-        status,
-        created:
-          status === "pending" ? (row.created ?? Date.now()) : row.created,
+      await library.update(row.id, {
+        summaryOverride: row.summaryOverride?.trim() || undefined,
+        text: row.text,
+        ocr: row.ocr,
+        category: row.category,
+        privacy: row.privacy,
+        language: row.language,
+        tags: splitTags(tags),
+        ...taskChanges,
       });
       close();
     } catch {
       fail("Could not save. Check available browser storage.");
     }
   }
+  function openTask() {
+    fail("");
+    const source = attached ? row : predict(row.text);
+    editTask({ title: source.title ?? "", due: source.due ?? "" });
+  }
+  function cancelTask() {
+    editTask(undefined);
+    fail("");
+  }
+  function saveTask(status: "pending" | "completed" | "dismissed") {
+    if (!task?.title.trim()) return fail("Enter a task title first.");
+    return save({
+      title: task.title.trim(),
+      due: task.due,
+      status,
+      created: row.created ?? Date.now(),
+    });
+  }
+  if (task)
+    return (
+      <Dialog key="task" close={cancelTask}>
+        <h2>{attached ? "Manage task" : "Add a task"}</h2>
+        <Preview row={row} />
+        <label>
+          Task title
+          <input
+            value={task.title}
+            onChange={(e) => editTask({ ...task, title: e.target.value })}
+            placeholder="What do you want to do?"
+          />
+        </label>
+        <label>
+          Deadline (optional)
+          <input
+            type="date"
+            value={task.due}
+            onChange={(e) => editTask({ ...task, due: e.target.value })}
+          />
+        </label>
+        {task.due && (
+          <p>Check the date against the screenshot before saving.</p>
+        )}
+        {edited && <p>Saving this task also saves your screenshot edits.</p>}
+        <div className="task-actions">
+          <button className="primary" onClick={() => saveTask("pending")}>
+            {!attached
+              ? "Create task"
+              : row.status === "pending"
+                ? "Update task"
+                : "Reopen task"}
+          </button>
+          <button onClick={cancelTask}>Cancel</button>
+          {row.status === "pending" && (
+            <>
+              <button onClick={() => saveTask("completed")}>Complete</button>
+              <button onClick={() => saveTask("dismissed")}>Dismiss</button>
+            </>
+          )}
+        </div>
+        {attached && (
+          <button
+            className="remove-task"
+            onClick={() => {
+              if (
+                confirm(
+                  "Remove this task? The screenshot will stay in your gallery.",
+                )
+              )
+                save({
+                  status: undefined,
+                  title: undefined,
+                  due: undefined,
+                  created: undefined,
+                });
+            }}
+          >
+            Remove task
+          </button>
+        )}
+        <p role="alert">{error}</p>
+      </Dialog>
+    );
   return (
-    <Dialog close={close}>
+    <Dialog key="screenshot" close={close}>
       <h2>Review screenshot</h2>
       <Preview row={row} />
-      <p className="insight">
-        <b>Summary</b>{" "}
-        {summarize(row.text) || "Scan or type text below to see a summary."}
-      </p>
+      <ImageSummary
+        row={{ ...row, captionV1: initial.captionV1, visual: initial.visual }}
+        change={(summaryOverride) => update({ summaryOverride })}
+      />
+      <div className="visual-details">
+        <p>
+          <b>Detected in image</b>{" "}
+          {initial.visual
+            ? initial.visual.labels.join(", ") || "No confident matches"
+            : "Awaiting analysis"}
+        </p>
+        <button
+          disabled={!!busy || !initial.visual}
+          onClick={() => {
+            if (!initial.visual) return;
+            if (
+              edited &&
+              !confirm("Discard unsaved edits and find similar images?")
+            )
+              return;
+            findSimilar({ id: row.id, visual: initial.visual });
+          }}
+        >
+          <ImageSearch />
+          Find similar
+        </button>
+      </div>
       <fieldset disabled={!!busy}>
+        <label>
+          Preview privacy
+          <select
+            value={row.privacy ?? "auto"}
+            onChange={(e) =>
+              update({ privacy: e.target.value as Shot["privacy"] })
+            }
+          >
+            <option value="auto">Automatic · hide sensitive previews</option>
+            <option value="hide">Always hide until opened</option>
+            <option value="show">Always show</option>
+          </select>
+        </label>
+        <p>
+          {masked({ ...row, tags: splitTags(tags) })
+            ? "Hidden in lists and chat."
+            : "Visible in lists and chat."}{" "}
+          Anyone with access can open it. Detection can miss sensitive text.
+        </p>
+        <label>
+          Photo tags
+          <input
+            value={tags}
+            onChange={(e) => editTags(e.target.value)}
+            placeholder="bird, rain, tree, flower"
+            maxLength={300}
+          />
+        </label>
+        <p>
+          Separate tags with commas. Add them even if the image has no text.
+        </p>
         <button onClick={scan}>
           <ScanLine />
           {busy || "Scan text locally"}
@@ -234,21 +505,16 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
             onChange={(e) => update({ text: e.target.value, ocr: "Edited" })}
           />
         </label>
-        <p>
-          Matched cues · {hints.hits.join(", ") || "None"}{" "}
-          {hints.event && " · Event only " + hints.event}
-        </p>
+        <p>Matched cues · {hints.hits.join(", ") || "None"} </p>
         <button
           onClick={() =>
             update({
               category: hints.category,
-              title: hints.title,
-              due: hints.due,
             })
           }
         >
           <Sparkles />
-          Use suggestions from text
+          Use category from text
         </button>
         <label>
           Category
@@ -262,51 +528,52 @@ function Review({ initial, close }: { initial: Shot; close: () => void }) {
           </select>
         </label>
         <label>
-          Task title
-          <input
-            value={row.title}
-            onChange={(e) => update({ title: e.target.value })}
-          />
-        </label>
-        <label>
-          Deadline (optional)
-          <input
-            type="date"
-            value={row.due}
-            onChange={(e) => update({ due: e.target.value })}
-          />
-        </label>
-        <p>Check any dates against the image before confirming.</p>
-        <div className="flex gap-2 flex-wrap">
-          <button className="primary" onClick={() => save("pending")}>
-            {row.status === "pending"
-              ? "Update task"
-              : row.status === "suggested"
-                ? "Confirm task"
-                : "Reopen task"}
-          </button>
-          {row.status === "pending" ? (
-            <button onClick={() => save("completed")}>Complete</button>
-          ) : (
-            <button onClick={() => save(row.status)}>Save edits</button>
-          )}
-          <button onClick={() => save("dismissed")}>Dismiss</button>
-          <button
-            aria-label="Delete"
-            onClick={async () => {
-              if (confirm("Delete this screenshot and its task?"))
-                try {
-                  await library.delete(row.id);
-                  close();
-                } catch {
-                  fail("Deletion failed. Try again.");
-                }
-            }}
+          Code language
+          <select
+            value={row.language ?? ""}
+            onChange={(e) => update({ language: e.target.value })}
           >
-            <Trash2 />
-          </button>
-        </div>
+            <option value="">
+              Automatic · {language({ text: row.text }) || "No code detected"}
+            </option>
+            <option value="None">No code</option>
+            {languages.map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+            <option value="Unknown">Other code</option>
+          </select>
+        </label>
       </fieldset>
+      <div className="review-actions">
+        <button disabled={!!busy} className="primary" onClick={() => save()}>
+          Save edits
+        </button>
+        <button disabled={!!busy} onClick={openTask}>
+          <ListChecks />
+          {attached ? "Manage task" : "Add task"}
+        </button>
+        <button
+          disabled={!!busy}
+          aria-label="Delete"
+          onClick={async () => {
+            if (
+              confirm(
+                attached
+                  ? "Delete this screenshot and its task?"
+                  : "Delete this screenshot?",
+              )
+            )
+              try {
+                await library.delete(row.id);
+                close();
+              } catch {
+                fail("Deletion failed. Try again.");
+              }
+          }}
+        >
+          <Trash2 />
+        </button>
+      </div>
       <p role="alert">{error}</p>
     </Dialog>
   );
@@ -320,6 +587,9 @@ export default function Home() {
   const [view, change] = useState(0),
     [q, query] = useState(""),
     [filter, choose] = useState(""),
+    [lang, chooseLanguage] = useState(""),
+    [hideBatch, protect] = useState(false),
+    [preview, reveal] = useState(false),
     [reverse, sort] = useState(false),
     [current, open] = useState<Shot>(),
     [batch, stage] = useState<Shot[]>([]),
@@ -331,23 +601,40 @@ export default function Home() {
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
   const all = rows ?? [];
+  const index = useVisualIndex(all);
+  const picker = useRef<HTMLInputElement>(null);
+  const [reference, setReference] = useState<Reference>();
+  const active =
+    reference && (!reference.id || all.some((s) => s.id === reference.id))
+      ? reference
+      : undefined;
   const gems = all.filter((s) => reason(s, now));
-  const results = search(
-    [all, all.filter((s) => s.status !== "suggested"), gems][view].filter(
-      (s) => !filter || s.category === filter,
-    ),
-    q,
+  const filtered = [all, all.filter(hasTask), gems][view].filter((s) =>
+    filter === "Code snippets"
+      ? !!language(s) && (!lang || language(s) === lang)
+      : !filter || s.category === filter,
   );
-  if (reverse) results.reverse();
+  const scope = active ? similar(filtered, active) : filtered;
+  const scene = useSceneSearch(scope, search(scope, q), q, index.scenes);
+  const results = scene.results;
+  if (reverse && !active && !scene.enabled) results.reverse();
   useEffect(() => {
     const timer = setInterval(() => clock(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
   function go(i: number) {
+    setReference(undefined);
     change(i);
     choose("");
+    chooseLanguage("");
     query("");
     fail("");
+  }
+  function findSimilar(ref: Reference) {
+    go(0);
+    open(undefined);
+    toggle(false);
+    setReference(ref);
   }
   async function run(work: () => Promise<unknown>) {
     wait(true);
@@ -385,6 +672,8 @@ export default function Home() {
   function cancel() {
     stage([]);
     show(false);
+    protect(false);
+    reveal(false);
     fail("");
   }
   function select(s: Shot) {
@@ -395,14 +684,18 @@ export default function Home() {
       .catch(() => fail("Cannot open screenshot. Check storage."));
   }
   async function importBatch() {
-    await library.db.transaction("rw", library, () => library.bulkAdd(batch));
+    await library.db.transaction("rw", library, () =>
+      library.bulkAdd(
+        batch.map((s) => (hideBatch ? { ...s, privacy: "hide" as const } : s)),
+      ),
+    );
     cancel();
     go(0);
     queue(batch.map((s) => s.id));
     try {
       for (const row of batch) {
         label("Starting scan…");
-        let text = "";
+        let text: string | undefined;
         try {
           text = await readImage(row.image, label);
         } catch {
@@ -412,16 +705,16 @@ export default function Home() {
           .where("id")
           .equals(row.id)
           .modify((saved) => {
-            if (
-              saved.text ||
-              saved.ocr !== "Ready to scan" ||
-              saved.status !== "suggested"
-            )
+            if (saved.text || saved.ocr !== "Ready to scan" || hasTask(saved))
               return;
-            saved.ocr = text ? "Scanned" : "Scan failed · Open to retry";
+            saved.ocr =
+              text === undefined
+                ? "Scan failed · Open to retry"
+                : text
+                  ? "Scanned"
+                  : "No text found";
             if (text) {
-              const { category, title, due } = predict(text);
-              Object.assign(saved, { text, category, title, due });
+              Object.assign(saved, { text, category: classify(text).category });
             }
           });
         queue((ids) => ids.slice(1));
@@ -459,7 +752,7 @@ export default function Home() {
             <h1>{views[view]}</h1>
             <p>
               {view === 0
-                ? "Find a screenshot and decide what to do next."
+                ? "Find screenshots by text or by what’s in the image."
                 : view === 1
                   ? "Review saved tasks and their status."
                   : "Upcoming deadlines, older tasks and unopened screenshots."}
@@ -496,30 +789,103 @@ export default function Home() {
             <Search />
             <input
               type="search"
-              placeholder="Search text, filenames or tasks"
+              aria-label="Search screenshots by description or text"
+              placeholder="Describe a scene or search text"
               value={q}
               onChange={(e) => query(e.target.value)}
             />
           </label>
+          <input
+            hidden
+            ref={picker}
+            aria-label="Reference image"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file)
+                run(async () => {
+                  await check(file);
+                  findSimilar({ visual: await analyze(file) });
+                });
+            }}
+          />
+          <button
+            disabled={busy}
+            title="Compare with your gallery without saving this image"
+            onClick={() => picker.current?.click()}
+          >
+            <ImageSearch />
+            Search by image
+          </button>
           <select
             aria-label="Category filter"
             value={filter}
-            onChange={(e) => choose(e.target.value)}
+            onChange={(e) => {
+              choose(e.target.value);
+              chooseLanguage("");
+            }}
           >
             <option value="">All categories</option>
+            <option>Code snippets</option>
             {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-          <select
-            aria-label="Order"
-            value={+reverse}
-            onChange={(e) => sort(!!+e.target.value)}
-          >
-            <option value={0}>Newest first</option>
-            <option value={1}>Oldest first</option>
-          </select>
+          {filter === "Code snippets" && (
+            <select
+              aria-label="Language filter"
+              value={lang}
+              onChange={(e) => chooseLanguage(e.target.value)}
+            >
+              <option value="">All languages</option>
+              {languages.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+              <option value="Unknown">Other code</option>
+            </select>
+          )}
+          {!active && !scene.enabled && (
+            <select
+              aria-label="Order"
+              value={+reverse}
+              onChange={(e) => sort(!!+e.target.value)}
+            >
+              <option value={0}>Newest first</option>
+              <option value={1}>Oldest first</option>
+            </select>
+          )}
         </section>
+        <SceneStatus scene={scene} />
+        {active && (
+          <div className="visual-mode">
+            <ImageSearch />
+            <p>
+              <b>Visually similar images</b> · Closest matches first
+              {!active.id && " · Reference not saved"}
+            </p>
+            <button onClick={() => setReference(undefined)}>
+              <X />
+              Clear image
+            </button>
+          </div>
+        )}
+        {index.remaining > 0 &&
+          (index.failed ? (
+            <div className="visual-mode">
+              <p>
+                Object labels and reference search paused. Check that your
+                browser supports WebGL and workers.
+              </p>
+              <button onClick={index.retry}>Retry analysis</button>
+            </div>
+          ) : (
+            <p className="visual-progress" aria-live="polite">
+              Analyzing images on this device · {index.remaining} remaining
+            </p>
+          ))}
+        {amountQuery(q) && <p role="status">{amountQuery(q)?.label}</p>}
         {!upload && error && <p role="alert">{error}</p>}
         {!rows ? (
           "Loading library…"
@@ -527,24 +893,32 @@ export default function Home() {
           <section className="empty">
             <Images />
             <h2>
-              {q || filter
-                ? "No matching screenshots"
-                : view === 0
-                  ? "Start your gallery"
-                  : view === 1
-                    ? "No saved tasks"
-                    : "All caught up"}
+              {scene.pending
+                ? "Looking for visual matches…"
+                : active
+                  ? "No similar images found"
+                  : q || filter
+                    ? "No matching screenshots"
+                    : view === 0
+                      ? "Start your gallery"
+                      : view === 1
+                        ? "No saved tasks"
+                        : "All caught up"}
             </h2>
             <p>
-              {q || filter
-                ? "Try another word or category."
-                : view === 0
-                  ? "Drop screenshots here or explore four fictional examples."
-                  : view === 1
-                    ? "Open a screenshot in Gallery and confirm a task."
-                    : "Items that need attention will appear here."}
+              {scene.pending
+                ? "You can keep searching while images are analyzed."
+                : active
+                  ? "Try another image or clear the search."
+                  : q || filter
+                    ? "Try another word or category."
+                    : view === 0
+                      ? "Drop screenshots here or explore seven samples, including three bird photos."
+                      : view === 1
+                        ? "Open a screenshot in Gallery and choose Add task."
+                        : "Items that need attention will appear here."}
             </p>
-            {!view && !q && !filter && (
+            {!view && !q && !filter && !active && (
               <button
                 className="primary"
                 disabled={busy}
@@ -574,27 +948,36 @@ export default function Home() {
                   disabled={scanning.includes(s.id)}
                   onClick={() => select(s)}
                 >
-                  <Preview row={s} />
-                  <span>
-                    <small>{s.category}</small>{" "}
-                    {view === 2
-                      ? reason(s, now)
-                      : s.status === "suggested"
-                        ? s.ocr
-                        : s.status}
-                  </span>
-                  <b>{view === 1 ? s.title || s.name : s.name}</b>
-                  <span className="excerpt">
-                    {summarize(s.text) ||
-                      (scanning.includes(s.id)
-                        ? "Reading text…"
-                        : "Open to scan or enter text")}
-                  </span>
-                  <span>
-                    {s.status === "pending" && s.due
-                      ? "Due " + s.due
-                      : new Date(s.uploaded).toLocaleDateString()}
-                  </span>
+                  {masked(s) ? (
+                    <HiddenPreview pending={scanning.includes(s.id)} />
+                  ) : (
+                    <>
+                      <Preview row={s} />
+                      <span>
+                        <small>{s.category}</small>{" "}
+                        {scene.matches.has(s.id) && view === 0
+                          ? "Matched by appearance"
+                          : view === 2
+                            ? reason(s, now)
+                            : hasTask(s)
+                              ? s.status
+                              : s.ocr}
+                      </span>
+                      <b>{view === 1 ? s.title || s.name : s.name}</b>
+                      <Metadata row={s} />
+                      <span className="excerpt">
+                        {summaryFor(s) ||
+                          (scanning.includes(s.id)
+                            ? "Reading text…"
+                            : "Open for image details")}
+                      </span>
+                      <span>
+                        {s.status === "pending" && s.due
+                          ? "Due " + s.due
+                          : new Date(s.uploaded).toLocaleDateString()}
+                      </span>
+                    </>
+                  )}
                 </button>
               ))}
             </section>
@@ -604,6 +987,7 @@ export default function Home() {
       {chat && (
         <Chat
           rows={all}
+          index={index.scenes}
           close={() => toggle(false)}
           select={select}
           scanning={scanning}
@@ -611,7 +995,8 @@ export default function Home() {
       )}
       {current && (
         <Review
-          initial={current}
+          initial={all.find((s) => s.id === current.id) ?? current}
+          findSimilar={findSimilar}
           close={() => {
             open(undefined);
             clock(Date.now());
@@ -627,8 +1012,8 @@ export default function Home() {
           <h2>Add screenshots</h2>
           <p>
             Drop images or choose files. PNG, JPEG or WebP up to 10 MB each.
-            After saving, keep this tab open while text is scanned and
-            summarized locally.
+            After saving, keep this tab open while objects and text are
+            recognized on your device.
           </p>
           <input
             type="file"
@@ -640,9 +1025,28 @@ export default function Home() {
               e.target.value = "";
             }}
           />
-          {batch.map((s) => (
-            <Preview key={s.id} row={s} />
-          ))}
+          {!!batch.length && (
+            <>
+              <p>
+                {batch.length} selected. Payment and credential cues
+                automatically hide previews after scanning. For sensitive files,
+                choose to hide the whole batch.
+              </p>
+              <label className="privacy-choice">
+                <input
+                  type="checkbox"
+                  checked={hideBatch}
+                  disabled={busy}
+                  onChange={(e) => protect(e.target.checked)}
+                />
+                Always hide these previews until opened
+              </label>
+              <button aria-expanded={preview} onClick={() => reveal(!preview)}>
+                {preview ? "Hide previews" : "Preview selected images"}
+              </button>
+            </>
+          )}
+          {preview && batch.map((s) => <Preview key={s.id} row={s} />)}
           <p role="alert">{error}</p>
           <button
             className="primary"

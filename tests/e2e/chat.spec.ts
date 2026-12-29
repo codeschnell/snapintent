@@ -52,6 +52,9 @@ test("scan a new screenshot, retrieve code by chat, then correct the text", asyn
   await p.getByText("Save edits").click();
   await expect(p.locator(".matches button")).toHaveCount(1);
   await p.getByText("Show receipts").click();
-  await expect(p.locator(".matches")).toContainText("Grocery receipt");
+  await expect(p.locator(".matches")).toContainText("Hidden screenshot");
+  await expect(p.locator(".matches")).not.toContainText("Grocery receipt");
+  await p.locator(".matches button").click();
+  await expect(p.getByLabel("Screenshot text")).toHaveValue("Grocery receipt");
   expect(external).toEqual([]);
 });

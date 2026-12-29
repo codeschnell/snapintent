@@ -30,8 +30,7 @@ export async function readImage(
       const {
         data: { text },
       } = await worker.recognize(image);
-      if (!text.trim()) throw Error("No readable text");
-      return text;
+      return text.trim() ? text : "";
     };
     return await Promise.race([read(), timeout]);
   } finally {

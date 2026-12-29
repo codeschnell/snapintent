@@ -1,5 +1,7 @@
 import Fuse from "fuse.js";
-import { snippet, summarize, question } from "./insights";
+import { snippet, question } from "./insights";
+import { summaryFor } from "./summary";
+import { focusedSearch } from "./retrieval";
 const cues = {
   Career: ["internship", "apply by", "hiring", "resume"],
   Shopping: ["headphones", "sale", "discount", "buy now"],
@@ -28,7 +30,7 @@ export function valid(date: string) {
     d.toISOString().startsWith(date)
   );
 }
-export function predict(text: string) {
+export function classify(text: string) {
   const ranked = Object.entries(cues)
     .map(([name, words]) => {
       const hits = words.filter((w) =>
@@ -48,6 +50,14 @@ export function predict(text: string) {
       : code && !ranked[0].score
         ? "Development"
         : "Uncertain";
+  return {
+    category,
+    hits: ranked.flatMap((r) => r.hits).concat(code ? ["code snippet"] : []),
+  };
+}
+// Only the explicit task editor needs a title and possible deadline.
+export function predict(text: string) {
+  const { category, hits } = classify(text);
   const dates = [
     ...text.matchAll(
       /\b(Apply by|Workshop on|Event on)\s+(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/gi,
@@ -73,7 +83,7 @@ export function predict(text: string) {
     title: suggestions[categories.indexOf(category)],
     due: category === "Career" ? date(false) : "",
     event: date(true),
-    hits: ranked.flatMap((r) => r.hits).concat(code ? ["code snippet"] : []),
+    hits,
   };
 }
 export function day(time: number) {
@@ -81,6 +91,13 @@ export function day(time: number) {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
 }
 export type Shot = {
+  captionV1?: string;
+  summaryOverride?: string;
+  semanticV1?: Float32Array;
+  visual?: import("./visual").Visual;
+  tags?: string[];
+  language?: string;
+  privacy?: "auto" | "hide" | "show";
   id: string;
   image: Blob;
   name: string;
@@ -88,12 +105,20 @@ export type Shot = {
   viewed?: number;
   text: string;
   category: string;
-  title: string;
-  due: string;
-  status: "suggested" | "pending" | "completed" | "dismissed";
+  title?: string;
+  due?: string;
+  // Older imports carried a "suggested" status even without a saved task.
+  status?: "suggested" | "pending" | "completed" | "dismissed";
   created?: number;
   ocr: string;
 };
+export function hasTask(row: Shot) {
+  return (
+    row.status === "pending" ||
+    row.status === "completed" ||
+    row.status === "dismissed"
+  );
+}
 export function reason(s: Shot, now: number) {
   if (s.status === "completed" || s.status === "dismissed") return "";
   if (s.status === "pending") {
@@ -110,14 +135,24 @@ export function reason(s: Shot, now: number) {
     : "";
 }
 export function search(shots: Shot[], q: string) {
+  const focused = focusedSearch(shots, q);
+  if (focused) return focused;
+  return fuzzy(shots, q);
+}
+function fuzzy(shots: Shot[], q: string) {
   return q.trim()
     ? new Fuse(shots, {
         keys: [
           "name",
           "text",
-          "title",
+          {
+            name: "title",
+            getFn: (s: Shot) => (hasTask(s) ? (s.title ?? "") : ""),
+          },
           "category",
-          { name: "summary", getFn: (s: Shot) => summarize(s.text) },
+          "tags",
+          { name: "objects", getFn: (s: Shot) => s.visual?.labels ?? [] },
+          { name: "summary", getFn: summaryFor },
         ],
         threshold: 0.34,
         ignoreLocation: true,
@@ -127,13 +162,10 @@ export function search(shots: Shot[], q: string) {
     : shots;
 }
 export function answer(shots: Shot[], input: string) {
-  const { isCode, term } = question(input);
-  const candidates = isCode ? shots.filter((s) => snippet(s.text)) : shots;
-  if (
-    !term &&
-    !isCode &&
-    !/\b(screenshots?|images?|photos?|shots?)\b/i.test(input)
-  )
+  const focused = focusedSearch(shots, input);
+  if (focused) return focused;
+  const { term } = question(input);
+  if (!term && !/\b(screenshots?|images?|photos?|shots?)\b/i.test(input))
     return [];
-  return search(candidates, term);
+  return fuzzy(shots, term);
 }

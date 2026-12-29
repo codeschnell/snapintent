@@ -1,5 +1,12 @@
 import { test, expect } from "vitest";
-import { predict, reason, search, type Shot } from "../../src/lib/rules";
+import {
+  hasTask,
+  predict,
+  reason,
+  search,
+  type Shot,
+} from "../../src/lib/rules";
+import { shot } from "../../src/lib/library";
 const now = new Date(2027, 0, 13, 12).getTime();
 const ago = (n: number) => new Date(2027, 0, 13 - n, 13).getTime();
 const row: Shot = {
@@ -64,3 +71,24 @@ test.each(["Fern Stdio", "FERN", "poster", "career", "apply"])(
   (term) => expect(search([row], term)).toEqual([row]),
 );
 test("removed item", () => expect(search([], "Fern")).toEqual([]));
+
+test("an imported poster can be classified without acquiring any task fields", () => {
+  const poster = shot(
+    new Blob(),
+    "poster.png",
+    "Design internship. Apply by 15 Jan 2027",
+  );
+  expect(poster.category).toBe("Career");
+  expect(hasTask(poster)).toBe(false);
+  for (const key of ["title", "due", "created", "status"])
+    expect(poster).not.toHaveProperty(key);
+  expect(reason(poster, poster.uploaded)).toBe("");
+});
+test("legacy suggestions stay out of tasks and search while confirmed titles remain searchable", () => {
+  const old = { ...row, status: "suggested" as const, title: "Moonstone" };
+  expect(hasTask(old)).toBe(false);
+  expect(search([old], "Moonstone")).toEqual([]);
+  expect(search([row], row.title!)).toEqual([row]);
+  for (const status of ["pending", "completed", "dismissed"] as const)
+    expect(hasTask({ ...row, status })).toBe(true);
+});

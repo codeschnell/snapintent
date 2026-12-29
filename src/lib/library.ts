@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import { predict, type Shot } from "./rules";
+import { classify, type Shot } from "./rules";
 const db = new Dexie("snapintent");
 db.version(1).stores({ shots: "id,uploaded" });
 export const library: Table<Shot, string> = db.table("shots");
@@ -27,7 +27,7 @@ export async function check(image: Blob) {
   bitmap.close();
 }
 export function shot(image: Blob, name: string, text = ""): Shot {
-  const { category, title, due } = predict(text);
+  const { category } = classify(text);
   return {
     id: crypto.randomUUID(),
     image,
@@ -35,9 +35,6 @@ export function shot(image: Blob, name: string, text = ""): Shot {
     text,
     uploaded: Date.now(),
     category,
-    title,
-    due,
-    status: "suggested",
     ocr: text ? "Sample" : "Ready to scan",
   };
 }
@@ -65,6 +62,32 @@ export const samples = [
     "#173e70",
   ],
 ];
+const birds = [
+  { name: "Kingfisher", tags: ["tree", "branch", "blue", "orange"] },
+  { name: "Hummingbird", tags: ["flower", "green", "hovering"] },
+  { name: "Egret", tags: ["sky", "flight", "white"] },
+];
+
+async function birdSample(
+  { name, tags }: (typeof birds)[number],
+  index: number,
+): Promise<Shot> {
+  const species = name.toLowerCase();
+  const response = await fetch(`/samples/${species}.webp`);
+  if (!response.ok)
+    throw Error("Could not load the bird samples. Please retry.");
+  const image = await response.blob();
+  await check(image);
+  return {
+    ...shot(image, name + ".webp"),
+    id: "sample-" + species,
+    category: "Personal",
+    ocr: "Sample photo",
+    tags: ["bird", species, ...tags],
+    uploaded: Date.now() - (samples.length + index) * 60000,
+  };
+}
+
 export async function demo() {
   const rows = await Promise.all(
     samples.map(async ([brand, heading, info, bg, ink], i) => {
@@ -98,8 +121,9 @@ export async function demo() {
       };
     }),
   );
+  const photos = await Promise.all(birds.map(birdSample));
   await db.transaction("rw", library, async () => {
-    for (const row of rows)
+    for (const row of [...photos, ...rows])
       if (!(await library.get(row.id))) await library.add(row);
   });
 }

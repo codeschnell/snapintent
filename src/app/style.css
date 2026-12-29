@@ -230,6 +230,37 @@ dialog {
 dialog::backdrop {
   background: #17123580;
 }
+.review-actions,
+.task-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.review-actions {
+  position: sticky;
+  bottom: -25px;
+  background: white;
+  padding: 14px 0 18px;
+  margin-bottom: -18px;
+  border-top: 1px solid #ebe9f4;
+}
+.review-actions button:last-child {
+  margin-left: auto;
+}
+.remove-task {
+  margin-top: 16px;
+  color: #a3344b;
+  border: none;
+  padding: 8px 0;
+}
+@media (max-width: 440px) {
+  .review-actions button {
+    padding: 11px 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
 dialog img {
   max-height: 220px;
   object-fit: contain;
@@ -301,8 +332,27 @@ dialog select {
 }
 .insight {
   padding: 12px;
+  margin-bottom: 12px;
   border-radius: 12px;
   overflow-wrap: anywhere;
+}
+.insight .summary {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.insight button {
+  font-size: 12px;
+  padding: 5px 8px;
+  color: inherit;
+  margin-top: 6px;
+}
+.insight .summary button {
+  margin: 0;
+  padding: 2px 0;
+}
+.insight small {
+  display: block;
+  margin-top: 5px;
 }
 .insight b,
 .matches b {
@@ -380,4 +430,139 @@ dialog select {
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.5;
+}
+.cards .cover,
+.matches .cover {
+  display: grid;
+  place-items: center;
+  color: #635e84;
+  background: repeating-linear-gradient(
+    135deg,
+    #efedf7 0 9px,
+    #eae8f3 9px 11px
+  );
+}
+.cards .cover {
+  aspect-ratio: 5/3;
+  margin-bottom: 12px;
+}
+.cover svg {
+  width: 36px;
+  height: 36px;
+}
+.matches .cover {
+  flex: 0 0 72px;
+  height: 60px;
+  border-radius: 8px;
+}
+.matches .cover svg {
+  width: 22px;
+  height: 22px;
+}
+.hidden-copy b {
+  display: block;
+}
+.cards .hidden-copy b {
+  padding: 0;
+  margin: 0 0 6px;
+}
+.cards .metadata,
+.matches .metadata {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.metadata small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin: 0;
+  background: #edf5f4;
+  color: #225c55;
+}
+.metadata svg {
+  width: 14px;
+  height: 14px;
+}
+.matches .metadata {
+  margin-top: 6px;
+}
+.privacy-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.privacy-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--violet);
+}
+dialog fieldset,
+.matches span {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .tools select {
+    min-width: 125px;
+  }
+}
+.tools input[hidden] {
+  display: none;
+}
+.visual-mode,
+.visual-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eeebff;
+  color: #5136b2;
+}
+.visual-mode {
+  margin: -12px 0 18px;
+}
+.visual-mode p,
+.visual-details p {
+  color: inherit;
+  flex: 1;
+  min-width: 135px;
+  overflow-wrap: anywhere;
+}
+.visual-mode button,
+.visual-details button {
+  color: #5136b2;
+  padding: 9px 12px;
+}
+.visual-details b {
+  display: block;
+}
+.visual-progress {
+  margin: 10px 0 16px;
+}
+.scene-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #5136b2;
+}
+.scene-status span {
+  flex: 1 1 165px;
+}
+.scene-status button {
+  padding: 7px 11px;
+  color: inherit;
+  font-size: inherit;
+  background: #eeebff;
+}
+.metadata .detected {
+  color: #5136b2;
+  background: #eeeaff;
 }
