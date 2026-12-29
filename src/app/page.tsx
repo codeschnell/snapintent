@@ -58,8 +58,7 @@ function HiddenPreview({ pending = false }: { pending?: boolean }) {
 }
 function Metadata({ row }: { row: Shot }) {
   const lang = language(row);
-  const labels = row.visual?.labels.filter((l) => !row.tags?.includes(l)) ?? [];
-  if (!lang && !row.tags?.length && !labels.length) return null;
+  if (!lang && !row.tags?.length) return null;
   return (
     <span className="metadata">
       {lang && (
@@ -70,12 +69,6 @@ function Metadata({ row }: { row: Shot }) {
       )}
       {row.tags?.map((t) => (
         <small key={t}>#{t}</small>
-      ))}
-      {labels.map((label) => (
-        <small className="detected" key={"object-" + label}>
-          <ScanLine />
-          {label}
-        </small>
       ))}
     </span>
   );

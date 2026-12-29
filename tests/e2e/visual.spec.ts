@@ -57,6 +57,9 @@ test("recognizes untagged bird screenshots and ranks reference images locally", 
   await expect(p.getByText("Retry analysis")).toHaveCount(0);
   await p.getByRole("searchbox").fill("bird");
   await expect(cards).toHaveCount(2);
+  await expect(
+    cards.locator(".metadata small").filter({ hasText: /^bird$/i }),
+  ).toHaveCount(0);
   await p.getByText("one.png").click();
   await expect(p.getByLabel("Photo tags")).toHaveValue("");
   await expect(p.locator(".visual-details")).toContainText("bird");
@@ -84,6 +87,9 @@ test("recognizes untagged bird screenshots and ranks reference images locally", 
     .fill("Show me photos with a bird");
   await p.getByLabel("Send question").click();
   await expect(p.locator(".matches button")).toHaveCount(2);
+  await expect(
+    p.locator(".matches .metadata small").filter({ hasText: /^bird$/i }),
+  ).toHaveCount(0);
   expect(remote).toEqual([]);
 });
 
@@ -94,13 +100,11 @@ test("older uploads are indexed on reopen after a failed worker, without changin
   await p.route("**/vision-worker.js", (route) => route.abort());
   await p.goto("/");
   await p.getByText("Add screenshots", { exact: true }).click();
-  await p
-    .locator("dialog input[type=file]")
-    .setInputFiles({
-      name: "archive.webp",
-      mimeType: "image/webp",
-      buffer: await readFile("public/samples/hummingbird.webp"),
-    });
+  await p.locator("dialog input[type=file]").setInputFiles({
+    name: "archive.webp",
+    mimeType: "image/webp",
+    buffer: await readFile("public/samples/hummingbird.webp"),
+  });
   await p.getByText("Save to gallery").click();
   await expect(p.getByText("Retry analysis")).toBeVisible({ timeout: 15000 });
   await p.getByText("archive.webp").click({ timeout: 20000 });

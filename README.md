@@ -10,6 +10,8 @@ The [problem statement](docs/01-understand/problem-statement.md) describes how t
 
 ## Run locally
 
+For a design walkthrough, open the [Day 5 wireframes](docs/03-design/wireframes.html) directly in your browser. The [preview](docs/03-design/preview.png) shows the optional task form. Run `node scripts/day-05.mjs` with the local app on port 3000 to verify both the design and app storage behavior.
+
 See the [first release plan](docs/02-plan/day-04-prd.md) and [Day 4 results](evidence/daily-logs/day-04.md). Run `npm.cmd run test:e2e -- payment-challenge.spec.ts` after building to check covered payment retrieval.
 
 Tested on Windows with Node 24.24.0 and npm 8.4.0. From the repository root in PowerShell run

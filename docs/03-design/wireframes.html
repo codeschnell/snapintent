@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SnapIntent · Day 5 walkthrough</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f3ed;
+      color: #182f2a;
+      font:
+        16px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 30px 36px;
+    }
+    header,
+    .row,
+    nav,
+    .split,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .split {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #c7cfc6;
+      padding-bottom: 22px;
+    }
+    strong {
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+    strong i {
+      display: inline-grid;
+      place-items: center;
+      background: #164d43;
+      color: #e2efae;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      margin-right: 9px;
+      font-style: normal;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      border: 1px solid #ccd5cf;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #eff6dd;
+      border-color: #638d63;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #dc831b;
+      outline-offset: 3px;
+    }
+    .primary,
+    [aria-pressed="true"] {
+      background: #164d43;
+      color: white;
+      border-color: #164d43;
+    }
+    .primary:hover,
+    [aria-pressed="true"]:hover {
+      background: #206454;
+    }
+    .ghost {
+      border: none;
+      background: transparent;
+      text-decoration: underline;
+    }
+    .eyebrow,
+    small {
+      font:
+        bold 12px/1.5 Consolas,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #527065;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+    }
+    h2 {
+      font-size: 25px;
+      letter-spacing: -0.7px;
+    }
+    p {
+      color: #52665f;
+    }
+    section {
+      margin: 28px 0;
+    }
+    nav {
+      margin: 22px 0 15px;
+      gap: 6px;
+    }
+    nav button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      white-space: nowrap;
+      text-align: left;
+      padding: 10px 12px;
+    }
+    nav button[aria-current="step"] {
+      background: #dfe9c6;
+    }
+    nav button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    nav em {
+      font:
+        13px Consolas,
+        monospace;
+      margin-right: 9px;
+    }
+    article {
+      background: #fff;
+      border: 1px solid #d5dbd4;
+      padding: 32px;
+      border-radius: 22px;
+      box-shadow: 0 10px 36px #1d473008;
+    }
+    article:focus {
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .poster,
+    .cover,
+    .receipt {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #d8eac6;
+      min-height: 245px;
+      border-radius: 15px;
+      padding: 26px;
+      text-align: left;
+    }
+    .poster b {
+      font-size: 32px;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      max-width: 210px;
+    }
+    .poster span {
+      border-top: 1px solid #78947b;
+      padding-top: 12px;
+    }
+    .poster strong {
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+    .poster strong:before {
+      content: "✳";
+      font-size: 24px;
+      margin-right: 10px;
+    }
+    .card {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px;
+    }
+    .card > span {
+      display: block;
+      padding: 12px;
+    }
+    .cover {
+      background: repeating-linear-gradient(
+        135deg,
+        #eeedf8 0 12px,
+        #f4f3fb 12px 24px
+      );
+      color: #504d74;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .cover b {
+      font-size: 18px;
+    }
+    .cover svg {
+      width: 34px;
+    }
+    .receipt {
+      background: #e0eee9;
+      justify-content: center;
+      gap: 14px;
+    }
+    .receipt b {
+      font-size: 34px;
+    }
+    .actions {
+      margin-top: 20px;
+    }
+    .note {
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: #f3f6ef;
+      margin: 12px 0;
+    }
+    .note b {
+      display: block;
+      margin-bottom: 3px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 12px 0;
+    }
+    input {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #b8c9c1;
+      border-radius: 8px;
+      margin-top: 5px;
+      background: white;
+    }
+    aside {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding: 22px 6px;
+      font-size: 14px;
+    }
+    aside small {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .counter {
+      color: #476941;
+      background: #e8f1d8;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .empty {
+      padding: 36px 0;
+    }
+    .empty p {
+      max-width: 55ch;
+    }
+    footer {
+      font-size: 13px;
+      color: #52665f;
+    }
+    form {
+      margin: 0;
+    }
+    @media (max-width: 710px) {
+      main {
+        padding: 18px 14px;
+      }
+      .grid,
+      aside {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      article {
+        padding: 17px;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      nav button {
+        padding: 7px 4px;
+        font-size: 13px;
+      }
+      .row {
+        gap: 6px;
+      }
+      button {
+        padding: 10px;
+      }
+      section {
+        margin: 18px 0;
+      }
+      .poster,
+      .receipt,
+      .cover {
+        min-height: 180px;
+        padding: 18px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><i>⌗</i>SnapIntent</strong
+      ><small>05 &nbsp; / &nbsp; Interactive wireframes</small
+      ><button data-action="reset" class="ghost">Start over</button>
+    </header>
+    <section class="split">
+      <h1>From screenshot to action</h1>
+      <div class="row">
+        <button id="a" data-action="poster">Internship poster</button
+        ><button id="b" data-action="payment">Private payment</button>
+      </div>
+    </section>
+    <nav aria-label="Screens"></nav>
+    <article tabindex="-1" aria-live="polite"></article>
+    <aside></aside>
+    <footer>
+      Design study · Fictional data · 13 Jan 2027 · Changes last until you
+      refresh. No files are uploaded or stored.
+    </footer>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const poster =
+      '<div class="poster"><strong>Fern Studio</strong><b>Design internship</b><span>Apply by 15 Jan 2027</span></div>';
+    const cover =
+      '<div class="cover"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg><b>Hidden screenshot</b>Open to view</div>';
+    const btn = (id, label, primary = false) =>
+      '<button data-action="' +
+      id +
+      '" class="' +
+      (primary ? "primary" : "") +
+      '">' +
+      label +
+      "</button>";
+    const names = ["Upload", "Gallery", "Details", "Tasks", "Forgotten Gems"];
+    let screen, pay, stored, task, title, due, selected, mode;
+    function reset(payment) {
+      screen = 0;
+      pay = payment;
+      stored = false;
+      task = "";
+      mode = "";
+      title = "Apply for internship";
+      due = "2027-01-15";
+      selected = 0;
+      render();
+    }
+    function reason() {
+      if (task !== "pending" || !due) return "";
+      const days = (Date.parse(due) - Date.parse("2027-01-13")) / 86400000;
+      return days < 0
+        ? "Overdue"
+        : days === 0
+          ? "Due today"
+          : days <= 3
+            ? "Due in " + days + "d"
+            : "";
+    }
+    function render() {
+      $("#a").setAttribute("aria-pressed", !pay);
+      $("#b").setAttribute("aria-pressed", pay);
+      $("nav").innerHTML = names
+        .map(
+          (n, i) =>
+            '<button data-action="' +
+            i +
+            '" ' +
+            (i === screen ? 'aria-current="step"' : "") +
+            (i === 2 && (!stored || pay) ? " disabled" : "") +
+            '><em aria-hidden="true">0' +
+            (i + 1) +
+            "</em>" +
+            n +
+            "</button>",
+        )
+        .join("");
+      const stage = $("article");
+      let heading = "",
+        body = "",
+        action = "",
+        data = "";
+      if (screen === 0) {
+        heading = "Review selection";
+        body =
+          '<div class="grid">' +
+          (pay ? cover : poster) +
+          "<div><small>Before saving</small><h2>" +
+          (pay ? "5 screenshots selected" : "Fern Studio.png") +
+          "</h2><p>" +
+          (pay
+            ? "Previews stay covered. This fictional batch contains five records for the payment challenge."
+            : "PNG · Ready to save. The app will read the text locally.") +
+          '</p><div class="actions">' +
+          btn("save", "Save to gallery", true) +
+          btn("cancel", "Cancel") +
+          "</div></div></div>";
+        action =
+          "Confirm the selection or cancel. In the app, invalid files are identified before saving.";
+        data =
+          "Preview only. Confirmation writes the originals together. No task exists.";
+      } else if (screen === 1) {
+        heading = "Gallery";
+        body = !stored
+          ? '<div class="empty"><p>No saved images in this scenario.</p>' +
+            btn("0", "Select samples") +
+            "</div>"
+          : pay
+            ? '<div class="note"><b>Paid around ₹40,000</b>₹36,000–₹44,000 · 2 results</div><div class="grid">' +
+              [0, 1]
+                .map(
+                  (i) =>
+                    '<button class="card" data-action="open' +
+                    i +
+                    '">' +
+                    cover +
+                    "</button>",
+                )
+                .join("") +
+              "</div>"
+            : '<div class="grid"><button class="card" data-action="open0">' +
+              poster +
+              '<span>Fern Studio.png · Career</span></button><div><small>Search result</small><h2>Fern Studio</h2><p>Found by the words on the poster.</p><div class="actions">' +
+              btn("open0", "Review screenshot", true) +
+              "</div></div></div>";
+        action = pay
+          ? "Open either covered result. Return to see both covered again."
+          : "Open the poster to inspect the original and its text.";
+        data = pay
+          ? "The sample query excludes an advert, a credit and a payment outside the range. The covers reveal only that two matches exist."
+          : "Gallery reads saved images and corrected text. Saving alone creates no task.";
+      } else if (screen === 2) {
+        heading = mode === "draft" ? "Add a task" : "Review screenshot";
+        const picture = pay
+          ? '<div class="receipt"><small>Payment successful</small><b>' +
+            (selected ? "₹41,800" : "₹37,500") +
+            "</b>" +
+            (selected ? "Pine Lodge" : "Cobalt Ferry") +
+            "</div>"
+          : poster;
+        const panel =
+          mode === "draft"
+            ? '<form><label>Task title<input required maxlength="80" id="title"></label><label>Deadline (optional)<input id="due" type="date"></label><p>Check the date against the poster.</p><div class="actions"><button class="primary">Create task</button>' +
+              btn("2", "Cancel") +
+              "</div></form>"
+            : (pay
+                ? "<h2>Payment receipt</h2><p>Only this result is open.</p>"
+                : '<div class="note"><b>Summary</b>Design internship at Fern Studio. Apply by 15 Jan 2027.</div>') +
+              '<div class="actions">' +
+              (pay
+                ? ""
+                : task
+                  ? btn("3", "Manage task", true)
+                  : btn("draft", "Add task", true)) +
+              btn("1", pay ? "Close and cover" : "Back to gallery", pay) +
+              "</div>";
+        body =
+          '<div class="grid">' + picture + "<div>" + panel + "</div></div>";
+        action = pay
+          ? "Close to conceal the receipt."
+          : "Check the title and deadline. Cancelling a draft leaves the original intact.";
+        data = pay
+          ? "Opening a result updates last viewed. Reveal state is temporary."
+          : "Only Create task saves the title, deadline and pending status. The date is a calendar day.";
+      } else {
+        const gem = screen === 4,
+          visible = task && (!gem || reason());
+        heading = names[screen];
+        body = visible
+          ? '<div class="note"><div class="split"><h2 id="taskTitle"></h2><span class="counter">' +
+            (gem ? reason() : task) +
+            "</span></div>Fern Studio.png · " +
+            (due || "No deadline") +
+            '</div><div class="actions">' +
+            (gem
+              ? btn("3", "Manage task", true)
+              : btn("4", "Check Forgotten Gems", true)) +
+            btn("finish", task === "pending" ? "Complete" : "Reopen task") +
+            btn("remove", "Remove task") +
+            "</div>"
+          : '<div class="empty"><h2>' +
+            (gem ? "All caught up" : "No saved tasks") +
+            "</h2><p>" +
+            (gem
+              ? "No items need attention on 13 Jan 2027."
+              : "Open a poster in Gallery and choose Add task if you want to follow up.") +
+            "</p></div>";
+        body +=
+          '<div class="actions">' + btn("1", "Back to gallery") + "</div>";
+        action = gem
+          ? "The sample deadline is two days away. Complete the task to clear it from this view."
+          : "Check the deadline or remove the task. The original stays in Gallery.";
+        data =
+          "Tasks and Forgotten Gems are views of the same saved image. Completion suppresses resurfacing. The prototype shows the deadline rule only.";
+      }
+      stage.innerHTML =
+        '<div class="split"><h2>' +
+        heading +
+        "</h2><small>Screen 0" +
+        (screen + 1) +
+        " / 05</small></div>" +
+        body;
+      if ($("#title")) {
+        $("#title").value = title;
+        $("#due").value = due;
+      }
+      if ($("#taskTitle")) $("#taskTitle").textContent = title;
+      $("aside").innerHTML =
+        "<div><small>User action</small>" +
+        action +
+        "</div><div><small>Data flow</small>" +
+        data +
+        "</div>";
+      stage.focus({ preventScroll: true });
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-action]");
+      if (!b) return;
+      e.preventDefault();
+      const id = b.dataset.action;
+      mode = "";
+      if (id === "reset" || id === "poster" || id === "payment")
+        return reset(id === "reset" ? pay : id === "payment");
+      if (id === "save") {
+        stored = true;
+        screen = 1;
+      }
+      if (id === "cancel") screen = 1;
+      if (id.startsWith("open")) {
+        selected = Number(id.at(-1));
+        screen = 2;
+      }
+      if (id === "draft") mode = "draft";
+      if (id === "finish") task = task === "pending" ? "completed" : "pending";
+      if (id === "remove") task = "";
+      if (/^[0-4]$/.test(id)) screen = Number(id);
+      render();
+    });
+    document.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!$("#title").value.trim()) return $("#title").focus();
+      title = $("#title").value.trim();
+      due = $("#due").value;
+      task = "pending";
+      mode = "";
+      screen = 3;
+      render();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && screen === 2) {
+        if (!mode) screen = 1;
+        mode = "";
+        render();
+      }
+    });
+    reset(false);
+  </script>
+</html>
