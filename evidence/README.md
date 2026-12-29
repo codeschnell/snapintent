@@ -4,6 +4,8 @@ Start with the [project](../README.md), [specification](../SPEC.md) and [Day 1 s
 
 For each session, copy the [template](session-template.md) into daily-logs and update [model usage](model-usage.md). Record [controlled comparisons](experiments/README.md) separately. Use [synthetic screenshots](screenshots/README.md) only.
 
+Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.md), [fixed benchmark](../evaluations/dataset/README.md) and [session log](daily-logs/day-03.md).
+
 ## Working stage map
 
 | Stage | Evidence or next decision |
