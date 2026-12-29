@@ -562,3 +562,286 @@ dialog fieldset,
   font-size: inherit;
   background: #eeebff;
 }
+
+nav.folders,
+nav.secondary {
+  border-top: 1px solid #ebe9f4;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.folders button:first-child {
+  color: var(--violet);
+}
+.folders span {
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+nav.secondary button {
+  font-size: 13px;
+  color: #706d83;
+}
+nav.secondary .revisit {
+  padding: 2px 15px;
+  color: var(--violet);
+}
+header h1,
+.scope-hint,
+.organizer + p {
+  overflow-wrap: anywhere;
+}
+header {
+  margin-bottom: 24px;
+}
+.ask-box,
+.ask-box label,
+.review-favorite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ask-box {
+  background: white;
+  border: 1px solid #c9bcf6;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #5336bc0c;
+  padding: 9px 10px 9px 20px;
+}
+.ask-box:focus-within {
+  outline: 3px solid #ded6ff;
+}
+.ask-box label {
+  min-width: 0;
+  flex: 1;
+  color: var(--violet);
+}
+.ask-box input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  border: none;
+  outline: none;
+  padding: 12px 0;
+}
+.scope-hint {
+  font-size: 13px;
+  margin: 10px 2px 24px;
+}
+.tools {
+  margin: 18px 0;
+}
+.tools select,
+.tools button {
+  font-size: 13px;
+  padding: 10px 12px;
+}
+.organizer {
+  gap: 4px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.organizer b {
+  margin-right: auto;
+}
+.organizer button {
+  padding: 8px;
+  font-size: 13px;
+}
+.organizer button:hover {
+  background: #eeeaff;
+}
+.organizer .move {
+  background: #ece7ff;
+}
+.result {
+  position: relative;
+  min-width: 0;
+}
+.cards .result button {
+  width: 100%;
+  height: 100%;
+}
+.cards .result:has(.pick:checked) button {
+  outline: 2px solid var(--violet);
+}
+.heart,
+dialog .heart {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  color: #413b58;
+  background: #fffffff2;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #22194620;
+  position: relative;
+}
+.heart input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.heart:focus-within {
+  outline: 3px solid var(--violet);
+}
+.heart:has(:checked) svg {
+  fill: #e33762;
+  color: #e33762;
+}
+.cards .heart {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.heart [role="alert"] {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: white;
+  min-width: 120px;
+}
+.pick,
+dialog .pick {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--violet);
+}
+.cards .pick {
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  box-shadow: 0 1px 5px #30296033;
+}
+.matches .result {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px;
+}
+.review-favorite {
+  justify-content: center;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  nav.folders,
+  nav.secondary {
+    margin: 4px 0 0;
+    padding: 4px 0 0;
+  }
+  nav.folders {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .folders button {
+    white-space: nowrap;
+    flex: none;
+  }
+  .folders span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .secondary button {
+    padding-block: 6px;
+  }
+  .ask-box {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  .ask-box label {
+    flex-basis: 100%;
+  }
+  .ask-box button {
+    width: 100%;
+    justify-content: center;
+  }
+  .ask-box input {
+    font-size: 14px;
+  }
+  header {
+    margin-bottom: 14px;
+  }
+  .matches img,
+  .matches .cover {
+    width: 44px;
+    flex-basis: 44px;
+    height: 44px;
+  }
+  .matches button {
+    gap: 5px;
+    padding: 6px;
+  }
+  .matches button > svg {
+    display: none;
+  }
+}
+.prompts.compact {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 8px 0;
+  padding: 4px;
+}
+.prompts.compact button {
+  white-space: nowrap;
+  flex: none;
+}
+.chat form {
+  position: sticky;
+  bottom: -25px;
+  background: white;
+  padding: 12px 0 18px;
+  margin: 0 0 -18px;
+}
+.chat .organizer {
+  margin-bottom: 4px;
+}
+.chat .metadata {
+  display: none;
+}
+.chat .matches button > span:not(.cover) {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cards .result {
+  container-type: inline-size;
+}
+.cards .pick {
+  top: calc(60cqw + 20px);
+  left: 17px;
+  box-shadow: none;
+}
+.cards .result button > b,
+.cards .result .hidden-copy {
+  padding-left: 48px;
+}
+.cards .result .hidden-copy {
+  padding-top: 2px;
+}
+.ask-box input {
+  color: #211e36;
+}
+.ask-box input::placeholder {
+  color: #716a89;
+}
+@media (max-width: 440px) {
+  dialog:has(.chat) {
+    padding: 16px;
+  }
+  .chat form {
+    bottom: -16px;
+    margin-bottom: -10px;
+  }
+}

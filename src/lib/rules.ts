@@ -91,6 +91,8 @@ export function day(time: number) {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
 }
 export type Shot = {
+  favorite?: boolean;
+  folderId?: string;
   captionV1?: string;
   summaryOverride?: string;
   semanticV1?: Float32Array;

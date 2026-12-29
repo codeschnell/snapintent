@@ -26,12 +26,17 @@ Open [localhost:3000](http://localhost:3000). Stop the foreground server with Ct
 
 The first build or development start needs internet access to fetch about 89 MB of TinyCLIP search files and 278 MB of Florence-2 caption files. The [asset script](scripts/semantic-assets.mjs) verifies the checksums and reuses the files on later builds. The exported app serves all recognition files itself.
 
-## Try the reference journey
+## Find and organize screenshots
 
-1. Choose **Load sample gallery**, then **Fern Studio.png**. The four text examples include editable text. Three generated bird photos include editable tags. Search `#bird` for all three or `#bird and #flower` for the hummingbird. Choose **Load samples** in an existing gallery to add missing examples without replacing edits. On a poster, choose **Scan text locally** to run English OCR and accept the replacement.
-2. Review the text and category. **Save edits** only changes the screenshot details. To try the optional task flow, choose **Add task**, check the suggested title and date of **15 Jan 2027**, then select **Create task**. **Cancel** discards the draft and returns to your screenshot edits.
-3. Refresh and search for **Fern Stdio**. In **Tasks**, open the item and choose **Manage task** to mark it complete. **Remove task** keeps the screenshot in Gallery. Forgotten Gems uses today's date. The browser test fixes the date to 13 Jan 2027.
-4. Try **Add screenshots** with synthetic PNG, JPEG or WebP files up to 10 MiB each. Save the preview, open it, scan, and save edits. A failed scan can be retried or replaced by manual text.
+1. Choose **Load sample gallery**. Type “Show birds” in the search box and press Enter to open chat. You can also choose **Ask SnapIntent** and type a question.
+2. Tap the heart on a result to save it to **Favorites**. Tap again to remove it from Favorites. Hearts work in Gallery, chat and the open screenshot.
+3. Check two birds or choose **Select all** to select the visible results. Choose **Move to folder**, create a folder called Nature and confirm with **Move images**. Use **New folder** in the sidebar to create an empty folder. Uploading from a folder saves images there directly.
+4. Open Nature or choose it under **Search in** in chat. Search for “birds” again. Only images in Nature are eligible, including when ranking by appearance or searching with a reference. Choose **Gallery** to search everything.
+5. Each image belongs to at most one folder. Moving changes its folder without making another copy. Choose **No folder** to unfile it. Favorites and tasks stay attached. Folder names and favorites are saved immediately in local IndexedDB and visible even when previews are hidden.
+
+### Optional tasks and edits
+
+Open **Fern Studio.png** to review its text or run **Scan text locally**. **Save edits** updates the screenshot. Choose **Add task** only if you want a reminder. Check the proposed title and date before choosing **Create task**. In **Tasks**, open the image and choose **Manage task** to complete or remove the reminder. Removing a task keeps the image.
 
 ## Ask SnapIntent
 
@@ -39,13 +44,13 @@ After saving an upload, keep the tab open while the browser scans each image. Te
 
 Open a photo to generate its first visual summary locally. With readable text, choose **Describe image** to see a visual caption instead. The caption worker loads about 278 MB from the app on demand and saves the result in the local library. A caption can take several seconds or miss details. Select **Edit summary**, enter a correction and choose **Save edits**. To undo a correction, select **Use automatic summary** and save again. Captions do not change the screenshot text or create tasks.
 
-Choose **Ask SnapIntent** and try “Show me all screenshots with code snippets” or “Find internships”. The chat searches the whole local library. It matches common programming syntax even when the category is Learning. New Python samples include a sorting example. Existing samples are preserved.
+Choose **Ask SnapIntent** and try “Show me all screenshots with code snippets” or “Find internships”. Chat starts in the current view. It matches common programming syntax even when the category is Learning. New Python samples include a sorting example. Existing samples are preserved.
 
 Text queries use local rules and fuzzy matching. OCR can miss punctuation and the rules can miss unfamiliar syntax. Check the original image. Editing the saved text updates the summary and search results. Closing the chat clears its questions.
 
 ### Describe an image
 
-Type a phrase in Gallery or ask a question in **Ask SnapIntent**. Try `a white animal flying in a blue sky` with the samples, or describe a scene, color or object in your own uploads. Ordinary descriptions search the image pixels as well as saved words and labels. No manual tags are needed. Chat searches the full library. Gallery respects the selected view and category.
+Type a phrase in Gallery or ask a question in **Ask SnapIntent**. Try `a white animal flying in a blue sky` with the samples, or describe a scene, color or object in your own uploads. Ordinary descriptions search the image pixels as well as saved words and labels. No manual tags are needed. Chat follows the selected collection. Category and language filters apply to the gallery grid.
 
 Keep the tab open on the first descriptive search. The browser loads about 101 MB of model, tokenizer and WebAssembly files from the app and analyzes saved images on your device. Each image's numeric features are saved locally for reuse. The model itself may need to reload after a refresh or idle period. No image or query is sent for remote analysis.
 
@@ -75,4 +80,6 @@ The cover reduces accidental on-screen exposure. It provides no password, access
 
 Use a feature branch from main, review the diff and verify changes before pushing for review. Keep private data out of Git. See [AGENTS.md](AGENTS.md).
 
-Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Browser tests use Edge on Windows and Playwright Chromium elsewhere (install with `npx playwright install chromium`). They start or reuse the static server on 127.0.0.1:3000. Use only a fresh build from this checkout on that port.
+Run `npm.cmd run verify` for lint, strict TypeScript checks, unit tests, a fresh static export and the full browser suite. For a quick check after building, run `npm.cmd run test:static`. Use `npm` in place of `npm.cmd` outside PowerShell. Browser tests use Edge on Windows or Playwright Chromium elsewhere (install with `npx playwright install chromium`).
+
+Tests serve this checkout’s `out/` on a dedicated loopback port, 3176. Keep it free. The normal app stays on 3000. See [Day 6 verification](docs/05-test/static-export.md) for clean setup and keyboard checks.

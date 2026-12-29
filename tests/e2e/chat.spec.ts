@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 test("scan a new screenshot, retrieve code by chat, then correct the text", async ({
   page: p,
+  baseURL,
 }) => {
   const external: string[] = [];
   p.on("request", (r) => {
     if (
       /^https?:/.test(r.url()) &&
-      !r.url().startsWith("http://127.0.0.1:3000/")
+      new URL(r.url()).origin !== baseURL
     )
       external.push(r.url());
   });

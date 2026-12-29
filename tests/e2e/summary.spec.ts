@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 test("captions an untagged photo on device, caches it and saves corrections", async ({
   page: p,
+  baseURL,
   context,
 }) => {
   test.setTimeout(120000);
@@ -10,7 +11,7 @@ test("captions an untagged photo on device, caches it and saves corrections", as
   context.on("request", (r) => {
     if (
       /^https?:/.test(r.url()) &&
-      (!r.url().startsWith("http://127.0.0.1:3000/") || r.method() !== "GET")
+      (new URL(r.url()).origin !== baseURL || r.method() !== "GET")
     )
       outside.push(r.url());
     if (r.url().includes("/models/florence/")) downloads++;

@@ -13,11 +13,20 @@ import {
   Sparkles,
   ArrowUpRight,
   MessageCircle,
+  Heart,
+  Folder,
+  FolderPlus,
   Send,
   EyeOff,
   CodeXml,
   ScanSearch as ImageSearch,
 } from "lucide-react";
+import { Dialog } from "./Dialog";
+import { Favorite, FolderDialog, Results } from "./Organization";
+import {
+  folders as folderTable,
+  type Folder as FolderRow,
+} from "../lib/library";
 import { analyze, similar, type Reference } from "../lib/visual";
 import { useVisualIndex, type SceneIndex } from "./useVisualIndex";
 import { useSceneSearch } from "./useSceneSearch";
@@ -83,34 +92,6 @@ function Preview({ row }: { row: Shot }) {
   }, [row.image]);
   return <img ref={ref} alt={row.name} />;
 }
-function Dialog({
-  close,
-  children,
-}: {
-  close: () => void;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-    >
-      <button aria-label="Close" className="float-right" onClick={close}>
-        <X />
-      </button>
-      {children}
-    </dialog>
-  );
-}
 function SceneStatus({ scene }: { scene: ReturnType<typeof useSceneSearch> }) {
   if (!scene.enabled) return null;
   return (
@@ -140,19 +121,27 @@ function SceneStatus({ scene }: { scene: ReturnType<typeof useSceneSearch> }) {
   );
 }
 function Chat({
+  folders,
+  view,
+  go,
+  initial,
   rows,
   index,
   close,
   select,
   scanning,
 }: {
+  folders: FolderRow[];
+  view: string;
+  go: (view: string) => void;
+  initial: string;
   rows: Shot[];
   index: SceneIndex;
   close: () => void;
   select: (row: Shot) => void;
   scanning: string[];
 }) {
-  const [history, ask] = useState<string[]>([]);
+  const [history, ask] = useState<string[]>(initial ? [initial] : []);
   const [draft, type] = useState("");
   const last = history.at(-1);
   const scene = useSceneSearch(
@@ -168,14 +157,22 @@ function Chat({
     type("");
   }
   return (
-    <Dialog close={close}>
-      <h2>Ask SnapIntent</h2>
-      <p>
-        Describe what you remember seeing, or search text, code, payments and
-        tags. Hidden results stay covered until opened.
-      </p>
+    <Dialog title="Ask SnapIntent" close={close}>
+      <label>
+        Search in
+        <select value={view} onChange={(e) => go(e.target.value)}>
+          {views.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+          {folders.map((f) => (
+            <option key={f.id} value={f.id}>
+              Folder · {f.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="chat">
-        <div className="prompts">
+        <div className={last ? "prompts compact" : "prompts"}>
           {[
             "A white animal flying in a blue sky",
             "Show birds",
@@ -205,21 +202,20 @@ function Chat({
             <p className="question">{last}</p>
             {amountQuery(last) && <p>{amountQuery(last)?.label}</p>}
             <SceneStatus scene={scene} />
-            <p role="status">
-              {scene.showAll
-                ? "All images ranked by visual similarity"
-                : matches.length
-                  ? "Found " +
-                    matches.length +
-                    " matching screenshot" +
-                    (matches.length === 1 ? "" : "s") +
-                    "."
-                  : scene.pending
-                    ? "Looking for visual matches…"
-                    : "No matches yet. Try another description or keyword."}
-            </p>
-            <div className="matches">
-              {matches.map((s) => (
+            {!matches.length && (
+              <p role="status">
+                {scene.pending
+                  ? "Looking for visual matches…"
+                  : "No matches yet. Try another description or keyword."}
+              </p>
+            )}
+            <Results
+              key={JSON.stringify([view, last])}
+              rows={matches}
+              folders={folders}
+              chat
+            >
+              {(s) => (
                 <button
                   key={s.id}
                   disabled={scanning.includes(s.id)}
@@ -242,8 +238,8 @@ function Chat({
                   )}
                   <ArrowUpRight />
                 </button>
-              ))}
-            </div>
+              )}
+            </Results>
           </>
         )}
         <form
@@ -361,8 +357,11 @@ function Review({
   }
   if (task)
     return (
-      <Dialog key="task" close={cancelTask}>
-        <h2>{attached ? "Manage task" : "Add a task"}</h2>
+      <Dialog
+        key="task"
+        title={attached ? "Manage task" : "Add a task"}
+        close={cancelTask}
+      >
         <Preview row={row} />
         <label>
           Task title
@@ -424,9 +423,12 @@ function Review({
       </Dialog>
     );
   return (
-    <Dialog key="screenshot" close={close}>
-      <h2>Review screenshot</h2>
+    <Dialog key="screenshot" title="Review screenshot" close={close}>
       <Preview row={row} />
+      <div className="review-favorite">
+        <Favorite row={initial} />{" "}
+        {initial.favorite ? "In Favorites" : "Add to favorites"}
+      </div>
       <ImageSummary
         row={{ ...row, captionV1: initial.captionV1, visual: initial.visual }}
         change={(summaryOverride) => update({ summaryOverride })}
@@ -571,13 +573,16 @@ function Review({
     </Dialog>
   );
 }
-const views = ["Gallery", "Tasks", "Forgotten Gems"];
+const views = ["Gallery", "Favorites", "Tasks", "Forgotten Gems"];
 export default function Home() {
   const rows = useLiveQuery(
     () => library.orderBy("uploaded").reverse().toArray(),
     [],
   );
-  const [view, change] = useState(0),
+  const folders =
+    useLiveQuery(() => folderTable.orderBy("normalized").toArray(), []) ?? [];
+  const [creating, create] = useState(false);
+  const [view, change] = useState("Gallery"),
     [q, query] = useState(""),
     [filter, choose] = useState(""),
     [lang, chooseLanguage] = useState(""),
@@ -594,7 +599,7 @@ export default function Home() {
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
   const all = rows ?? [];
-  const index = useVisualIndex(all);
+
   const picker = useRef<HTMLInputElement>(null);
   const [reference, setReference] = useState<Reference>();
   const active =
@@ -602,7 +607,19 @@ export default function Home() {
       ? reference
       : undefined;
   const gems = all.filter((s) => reason(s, now));
-  const filtered = [all, all.filter(hasTask), gems][view].filter((s) =>
+  const folder = folders.find((f) => f.id === view);
+  const gallery = view === "Gallery";
+  const collection = gallery
+    ? all
+    : view === "Favorites"
+      ? all.filter((s) => s.favorite)
+      : view === "Tasks"
+        ? all.filter(hasTask)
+        : view === "Forgotten Gems"
+          ? gems
+          : all.filter((s) => s.folderId === view);
+  const index = useVisualIndex(collection);
+  const filtered = collection.filter((s) =>
     filter === "Code snippets"
       ? !!language(s) && (!lang || language(s) === lang)
       : !filter || s.category === filter,
@@ -615,7 +632,7 @@ export default function Home() {
     const timer = setInterval(() => clock(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
-  function go(i: number) {
+  function go(i: string) {
     setReference(undefined);
     change(i);
     choose("");
@@ -624,7 +641,7 @@ export default function Home() {
     fail("");
   }
   function findSimilar(ref: Reference) {
-    go(0);
+    go(view);
     open(undefined);
     toggle(false);
     setReference(ref);
@@ -679,11 +696,15 @@ export default function Home() {
   async function importBatch() {
     await library.db.transaction("rw", library, () =>
       library.bulkAdd(
-        batch.map((s) => (hideBatch ? { ...s, privacy: "hide" as const } : s)),
+        batch.map((s) => ({
+          ...s,
+          folderId: folder?.id,
+          privacy: hideBatch ? ("hide" as const) : undefined,
+        })),
       ),
     );
     cancel();
-    go(0);
+    go(folder?.id ?? "Gallery");
     queue(batch.map((s) => s.id));
     try {
       for (const row of batch) {
@@ -722,7 +743,14 @@ export default function Home() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        if (!busy && !current && !chat) files(Array.from(e.dataTransfer.files));
+        if (
+          !busy &&
+          !current &&
+          !chat &&
+          !creating &&
+          (upload || !document.querySelector("dialog[open]"))
+        )
+          files(Array.from(e.dataTransfer.files));
       }}
     >
       <aside>
@@ -730,64 +758,98 @@ export default function Home() {
           <ScanLine />
           SnapIntent
         </strong>
-        <nav>
-          {[Images, ListChecks, Gem].map((Icon, i) => (
-            <button key={i} aria-pressed={view === i} onClick={() => go(i)}>
-              <Icon />
-              {views[i]}
+        <nav aria-label="Library">
+          <button aria-pressed={gallery} onClick={() => go("Gallery")}>
+            <Images />
+            Gallery
+          </button>
+          <button
+            aria-pressed={view === "Favorites"}
+            onClick={() => go("Favorites")}
+          >
+            <Heart />
+            Favorites
+          </button>
+        </nav>
+        <nav className="folders" aria-label="Folders">
+          <button onClick={() => create(true)}>
+            <FolderPlus />
+            New folder
+          </button>
+          {folders.map((f) => (
+            <button
+              key={f.id}
+              aria-label={"Folder " + f.name}
+              aria-pressed={view === f.id}
+              onClick={() => go(f.id)}
+            >
+              <Folder />
+              <span>{f.name}</span>
             </button>
           ))}
+        </nav>
+        <nav className="secondary" aria-label="More">
+          <button aria-pressed={view === "Tasks"} onClick={() => go("Tasks")}>
+            <ListChecks />
+            Tasks
+          </button>
+          <button
+            aria-pressed={view === "Forgotten Gems"}
+            onClick={() => go("Forgotten Gems")}
+          >
+            <Gem />
+            Forgotten Gems
+          </button>
+          {!!gems.length && gallery && (
+            <button className="revisit" onClick={() => go("Forgotten Gems")}>
+              {gems.length} to revisit <ArrowUpRight />
+            </button>
+          )}
         </nav>
       </aside>
       <main>
         <header>
-          <div>
-            <h1>{views[view]}</h1>
-            <p>
-              {view === 0
-                ? "Find screenshots by text or by what’s in the image."
-                : view === 1
-                  ? "Review saved tasks and their status."
-                  : "Upcoming deadlines, older tasks and unopened screenshots."}
-            </p>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <button className="ask" onClick={() => toggle(true)}>
-              <MessageCircle />
-              Ask SnapIntent
-            </button>
-            <button
-              className="primary"
-              disabled={busy}
-              onClick={() => show(true)}
-            >
-              <Plus />
-              Add screenshots
-            </button>
-          </div>
-        </header>
-        {!!scanning.length && (
-          <p role="status">
-            Scanning locally · {scanning.length} remaining · {scanLabel}
-          </p>
-        )}
-        {!!gems.length && !view && (
-          <button className="banner" onClick={() => go(2)}>
-            <Gem />
-            {gems.length} to revisit in Forgotten Gems <ArrowUpRight />
+          <h1>{folder?.name ?? (views.includes(view) ? view : "Folder")}</h1>
+          <button disabled={busy} onClick={() => show(true)}>
+            <Plus />
+            Add screenshots
           </button>
-        )}
-        <section className="tools">
+        </header>
+        <form
+          className="ask-box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            toggle(true);
+          }}
+        >
           <label>
             <Search />
             <input
               type="search"
               aria-label="Search screenshots by description or text"
-              placeholder="Describe a scene or search text"
+              placeholder="Describe an image or ask a question…"
               value={q}
+              maxLength={300}
               onChange={(e) => query(e.target.value)}
             />
           </label>
+          <button className="primary">
+            <MessageCircle />
+            Ask SnapIntent
+          </button>
+        </form>
+        <p className="scope-hint">
+          {gallery
+            ? "Search all images"
+            : "Searching only in " + (folder?.name ?? view)}{" "}
+          · Try “Show me birds in flight” or “Find code with HashMap”
+        </p>
+        {!!scanning.length && (
+          <p role="status">
+            Scanning locally · {scanning.length} remaining · {scanLabel}
+          </p>
+        )}
+        <section className="tools">
           <input
             hidden
             ref={picker}
@@ -806,7 +868,7 @@ export default function Home() {
           />
           <button
             disabled={busy}
-            title="Compare with your gallery without saving this image"
+            title="Compare within this view without saving the reference"
             onClick={() => picker.current?.click()}
           >
             <ImageSearch />
@@ -892,11 +954,15 @@ export default function Home() {
                   ? "No similar images found"
                   : q || filter
                     ? "No matching screenshots"
-                    : view === 0
+                    : gallery
                       ? "Start your gallery"
-                      : view === 1
-                        ? "No saved tasks"
-                        : "All caught up"}
+                      : folder
+                        ? "This folder is empty"
+                        : view === "Favorites"
+                          ? "No favorites yet"
+                          : view === "Tasks"
+                            ? "No saved tasks"
+                            : "All caught up"}
             </h2>
             <p>
               {scene.pending
@@ -905,13 +971,17 @@ export default function Home() {
                   ? "Try another image or clear the search."
                   : q || filter
                     ? "Try another word or category."
-                    : view === 0
-                      ? "Drop screenshots here or explore seven samples, including three bird photos."
-                      : view === 1
-                        ? "Open a screenshot in Gallery and choose Add task."
-                        : "Items that need attention will appear here."}
+                    : folder
+                      ? "Add screenshots here or select images in Gallery and choose Move to folder."
+                      : view === "Favorites"
+                        ? "Tap the heart on an image to save it here."
+                        : gallery
+                          ? "Drop screenshots here or explore seven samples, including three bird photos."
+                          : view === "Tasks"
+                            ? "Open a screenshot in Gallery and choose Add task."
+                            : "Items that need attention will appear here."}
             </p>
-            {!view && !q && !filter && !active && (
+            {gallery && !q && !filter && !active && (
               <button
                 className="primary"
                 disabled={busy}
@@ -923,63 +993,83 @@ export default function Home() {
             )}
           </section>
         ) : (
-          <>
-            <div className="summary">
-              <b>
-                {results.length} {results.length === 1 ? "item" : "items"}
-              </b>
-              {!view && (
+          <Results
+            key={JSON.stringify([
+              view,
+              q,
+              filter,
+              lang,
+              !!active,
+              scene.showAll,
+            ])}
+            rows={results}
+            folders={folders}
+            extra={
+              gallery && (
                 <button disabled={busy} onClick={() => run(demo)}>
                   Load samples
                 </button>
-              )}
-            </div>
-            <section className="cards">
-              {results.map((s) => (
-                <button
-                  key={s.id}
-                  disabled={scanning.includes(s.id)}
-                  onClick={() => select(s)}
-                >
-                  {masked(s) ? (
-                    <HiddenPreview pending={scanning.includes(s.id)} />
-                  ) : (
-                    <>
-                      <Preview row={s} />
-                      <span>
-                        <small>{s.category}</small>{" "}
-                        {scene.matches.has(s.id) && view === 0
-                          ? "Matched by appearance"
-                          : view === 2
-                            ? reason(s, now)
-                            : hasTask(s)
-                              ? s.status
-                              : s.ocr}
-                      </span>
-                      <b>{view === 1 ? s.title || s.name : s.name}</b>
-                      <Metadata row={s} />
-                      <span className="excerpt">
-                        {summaryFor(s) ||
-                          (scanning.includes(s.id)
-                            ? "Reading text…"
-                            : "Open for image details")}
-                      </span>
-                      <span>
-                        {s.status === "pending" && s.due
-                          ? "Due " + s.due
+              )
+            }
+          >
+            {(s) => (
+              <button
+                key={s.id}
+                disabled={scanning.includes(s.id)}
+                onClick={() => select(s)}
+              >
+                {masked(s) ? (
+                  <HiddenPreview pending={scanning.includes(s.id)} />
+                ) : (
+                  <>
+                    <Preview row={s} />
+                    <b>{view === "Tasks" ? s.title || s.name : s.name}</b>
+                    {view === "Forgotten Gems" ? (
+                      <span>{reason(s, now)}</span>
+                    ) : (
+                      scene.matches.has(s.id) && (
+                        <span>Matched by appearance</span>
+                      )
+                    )}
+                    <Metadata row={s} />
+                    <span className="excerpt">
+                      {summaryFor(s) ||
+                        (scanning.includes(s.id)
+                          ? "Reading text…"
+                          : "Open for image details")}
+                    </span>
+                    <span>
+                      {view === "Tasks" && s.status === "pending" && s.due
+                        ? "Due " + s.due
+                        : view === "Tasks"
+                          ? s.status
                           : new Date(s.uploaded).toLocaleDateString()}
-                      </span>
-                    </>
-                  )}
-                </button>
-              ))}
-            </section>
-          </>
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
+          </Results>
         )}
       </main>
+      {creating && (
+        <FolderDialog
+          folders={folders}
+          ids={[]}
+          close={() => create(false)}
+          done={(id) => {
+            create(false);
+            go(id);
+          }}
+        />
+      )}
       {chat && (
         <Chat
-          rows={all}
+          folders={folders}
+          view={view}
+          go={go}
+          initial={q.trim()}
+          rows={collection}
           index={index.scenes}
           close={() => toggle(false)}
           select={select}
@@ -998,11 +1088,11 @@ export default function Home() {
       )}
       {upload && (
         <Dialog
+          title="Add screenshots"
           close={() => {
             if (!busy) cancel();
           }}
         >
-          <h2>Add screenshots</h2>
           <p>
             Drop images or choose files. PNG, JPEG or WebP up to 10 MB each.
             After saving, keep this tab open while objects and text are
@@ -1046,7 +1136,7 @@ export default function Home() {
             disabled={busy || !batch.length}
             onClick={() => run(importBatch)}
           >
-            Save to gallery
+            {folder ? "Save to " + folder.name : "Save to gallery"}
           </button>{" "}
           <button disabled={busy} onClick={cancel}>
             Cancel

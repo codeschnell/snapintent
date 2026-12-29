@@ -7,5 +7,6 @@
 | [Day 3](daily-logs/day-03.md) | GPT-6.1 Terra · default | Picker labels unavailable | Active coding session reviewed gallery documentation and prepared 40 synthetic cases. The PDF specifies Medium effort. No verified model switch. |
 | [Day 4](daily-logs/day-04.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Used the active coding session for release scope, local issue drafts and a payment acceptance test. No verified switch. |
 | [Day 5](daily-logs/day-05.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Active coding session prepared the wireframes and storage options. E1 prepared locally without opening chats. |
+| [Day 6](daily-logs/day-06.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session verified the static build and fixed dialog focus. No model switch confirmed. |
 
 Usage metrics were unavailable. Record future picker labels before starting each comparison.

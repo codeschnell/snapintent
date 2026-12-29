@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 test("recognizes untagged bird screenshots and ranks reference images locally", async ({
   page: p,
+  baseURL,
   context,
 }) => {
   test.setTimeout(90000);
@@ -10,7 +11,7 @@ test("recognizes untagged bird screenshots and ranks reference images locally", 
   context.on("request", (r) => {
     if (
       /^https?:/.test(r.url()) &&
-      (!r.url().startsWith("http://127.0.0.1:3000/") || r.method() !== "GET")
+      (new URL(r.url()).origin !== baseURL || r.method() !== "GET")
     )
       remote.push(r.url());
   });

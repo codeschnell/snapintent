@@ -2,7 +2,41 @@ import Dexie, { type Table } from "dexie";
 import { classify, type Shot } from "./rules";
 const db = new Dexie("snapintent");
 db.version(1).stores({ shots: "id,uploaded" });
+db.version(2).stores({ folders: "id,&normalized" });
+export type Folder = { id: string; name: string; normalized: string };
+export const folders: Table<Folder, string> = db.table("folders");
 export const library: Table<Shot, string> = db.table("shots");
+export async function fileImages(
+  ids: string[],
+  destination: string,
+  name: string,
+) {
+  return db.transaction("rw", folders, library, async () => {
+    let folderId = destination;
+    if (destination === "new") {
+      const clean = name.trim().replace(/\s+/g, " ");
+      if (!clean) throw Error("Enter a folder name.");
+      const normalized = clean.normalize("NFKC").toLowerCase();
+      if (await folders.where({ normalized }).count())
+        throw Error("A folder with this name already exists.");
+      folderId = crypto.randomUUID();
+      await folders.add({ id: folderId, name: clean, normalized });
+    } else if (folderId && !(await folders.get(folderId))) {
+      throw Error("Choose an existing folder.");
+    }
+    if (ids.length) {
+      const count = await library.bulkUpdate(
+        ids.map((key) => ({
+          key,
+          changes: { folderId: folderId || undefined },
+        })),
+      );
+      if (count !== ids.length)
+        throw Error("Selection changed. Please select the images again.");
+    }
+    return folderId;
+  });
+}
 export async function markViewed(id: string) {
   const viewed = Date.now();
   return (await library.update(id, { viewed })) ? viewed : undefined;

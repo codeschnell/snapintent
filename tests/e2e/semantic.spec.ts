@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("free-form descriptions find unlabelled pixels in gallery and chat, even after reopening", async ({
   page: p,
+  baseURL,
   context,
 }) => {
   test.setTimeout(90000);
@@ -10,7 +11,7 @@ test("free-form descriptions find unlabelled pixels in gallery and chat, even af
   context.on("request", (r) => {
     if (
       /^https?:/.test(r.url()) &&
-      (!r.url().startsWith("http://127.0.0.1:3000/") || r.method() !== "GET")
+      (new URL(r.url()).origin !== baseURL || r.method() !== "GET")
     )
       external.push(r.url());
     if (r.url().includes("/models/tinyclip/clip-")) modelRequests++;

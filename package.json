@@ -10,7 +10,9 @@
     "test": "vitest run tests/unit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:static": "playwright test static.spec.ts --trace off",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e -- --trace off"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.3.0",

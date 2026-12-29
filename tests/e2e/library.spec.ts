@@ -7,13 +7,11 @@ async function start(p: Page) {
 }
 test("local OCR, confirmation, reload, typo search and completion", async ({
   page: p,
+  baseURL,
 }) => {
   const outside: string[] = [];
   p.on("request", (r) => {
-    if (
-      /^https?:/.test(r.url()) &&
-      !r.url().startsWith("http://127.0.0.1:3000/")
-    )
+    if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== baseURL)
       outside.push(r.url());
   });
   await start(p);
@@ -58,7 +56,11 @@ test("mobile correction, dismissal and deletion", async ({ page: p }) => {
     await p.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
   p.on("dialog", (d) => d.accept());
+  await expect(p.locator(".cards")).not.toContainText("dismissed");
+  await p.getByRole("button", { name: "Tasks", exact: true }).click();
   await expect(p.getByText("dismissed")).toBeVisible();
+  await p.getByRole("button", { name: "Gallery", exact: true }).click();
+  await p.getByRole("searchbox").fill("Zebra");
   await p.getByText("Fern Studio.png").click();
   await p.getByLabel("Delete").click();
   await expect(p.getByText("Fern Studio.png")).toHaveCount(0);
@@ -133,6 +135,8 @@ test("sidebar only shows library navigation", async ({ page: p }) => {
   await p.goto("/");
   await expect(p.locator("aside button")).toHaveText([
     "Gallery",
+    "Favorites",
+    "New folder",
     "Tasks",
     "Forgotten Gems",
   ]);
