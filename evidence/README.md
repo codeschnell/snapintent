@@ -15,6 +15,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Design | [Interactive wireframes](../docs/03-design/wireframes.html) · [Data flow](../docs/03-design/data-model.md) · [Storage options](../docs/03-design/decisions/001-storage.md) · [Day 5 checks](daily-logs/day-05.md) |
 | Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) · [Day 6 static checks](daily-logs/day-06.md) · [Day 7 uploads](daily-logs/day-07.md) · [Day 8 storage](daily-logs/day-08.md) · [Day 9 gallery](daily-logs/day-09.md) · [Day 10 local OCR](daily-logs/day-10.md) |
 | Build · Suggestions | [Day 11 rule checks](daily-logs/day-11.md) · [E2 preparation](experiments/e2-classification.md) |
+| Build · Search | [Day 12 walkthrough and timed retrieval](daily-logs/day-12.md) |
 | Test | [Sample results and limits](../docs/05-test/sample.md) |
 | Review | Check privacy, recovery and usability. |
 | Deploy | Verify a signed-out static preview. |

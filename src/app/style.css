@@ -1016,3 +1016,15 @@ dialog .drop-area {
   color: #5136b2;
   font-size: 13px;
 }
+
+.chat-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.chat-filters label {
+  min-width: 0;
+}
+.chat-filters select {
+  padding-inline: 8px;
+}

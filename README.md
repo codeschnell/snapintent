@@ -90,7 +90,11 @@ Text queries use local rules and fuzzy matching. OCR can miss punctuation and th
 
 ### Describe an image
 
-Type a phrase in Gallery or ask a question in **Ask SnapIntent**. Try `a white animal flying in a blue sky` with the samples, or describe a scene, color or object in your own uploads. Ordinary descriptions search the image pixels as well as saved words and labels. No manual tags are needed. Chat follows the selected collection. Category and language filters apply to the gallery grid.
+Type a phrase in Gallery or ask a question in **Ask SnapIntent**. Try `a white animal flying in a blue sky` with the samples, or describe a scene, color or object in your own uploads. Ordinary descriptions search the image pixels as well as saved words and labels. No manual tags are needed. Gallery and chat share the selected collection, category, language and search field.
+
+With the sample gallery loaded, choose **Image text**, select **Career** and type `Fern Stdio`. Open the Fern Studio internship or press Enter to see it in chat. Choose **Clear search** in the gallery to reset the filters within the current collection. Try **Intent** with `Compare prices` to find the Daybreak Audio offer without creating a task.
+
+Choosing a specific field limits matching to that field. **Filename** accepts a partial name with typos or an exact filename with extension, ignoring case. **Summary** includes saved edits. After a build, run `npm.cmd run test:e2e -- search.spec.ts --trace off` to repeat the [Day 12 search checks and timed poster exercise](evidence/daily-logs/day-12.md).
 
 Keep the tab open on the first descriptive search. The browser loads about 101 MB of model, tokenizer and WebAssembly files from the app and analyzes saved images on your device. Each image's numeric features are saved locally for reuse. The model itself may need to reload after a refresh or idle period. No image or query is sent for remote analysis.
 

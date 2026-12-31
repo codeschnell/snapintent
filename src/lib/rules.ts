@@ -136,18 +136,21 @@ function labeledDates(text: string) {
   };
 }
 
-// Only the explicit task editor needs a title and possible deadline.
+function actionTitle(category: string, hits: string[]): string {
+  return category === "Career" && hits.includes("internship")
+    ? "Apply for internship"
+    : Object.hasOwn(suggestions, category)
+      ? suggestions[category as keyof typeof cues]
+      : "";
+}
+
+// Deadline extraction is only needed when the user requests a task.
 export function predict(text: string, chosenCategory?: string) {
   const { category: inferred, hits } = classify(text);
   const category = chosenCategory ?? inferred;
   const { deadline, event, hasDeadlineLabel } = labeledDates(text);
   const due = category === "Career" && inferred === "Career" ? deadline : "";
-  const title =
-    category === "Career" && hits.includes("internship")
-      ? "Apply for internship"
-      : Object.hasOwn(suggestions, category)
-        ? suggestions[category as keyof typeof cues]
-        : "";
+  const title = actionTitle(category, hits);
   return {
     category,
     title,
@@ -208,38 +211,91 @@ export function reason(s: Shot, now: number) {
     ? "Unopened for 14+ days"
     : "";
 }
-export function search(shots: Shot[], q: string) {
-  const focused = focusedSearch(shots, q);
-  if (focused) return focused;
-  return fuzzy(shots, q);
+export const searchFields = {
+  all: "All fields",
+  text: "Image text",
+  name: "Filename",
+  intent: "Intent",
+  summary: "Summary",
+};
+export type SearchField = keyof typeof searchFields;
+
+function searchableIntent(row: Shot) {
+  if (hasTask(row)) return row.title ?? "";
+  // Use the same draft action as Add task without creating or saving a task.
+  const inferred = classify(row.text);
+  return actionTitle(
+    row.categoryConfirmed ? row.category : inferred.category,
+    inferred.hits,
+  );
 }
-function fuzzy(shots: Shot[], q: string) {
-  return q.trim()
-    ? new Fuse(shots, {
-        keys: [
-          "name",
-          "text",
-          {
-            name: "title",
-            getFn: (s: Shot) => (hasTask(s) ? (s.title ?? "") : ""),
-          },
-          "category",
-          "tags",
-          { name: "objects", getFn: (s: Shot) => s.visual?.labels ?? [] },
-          { name: "summary", getFn: summaryFor },
-        ],
-        threshold: 0.34,
-        ignoreLocation: true,
-      })
-        .search(q.trim())
-        .map((r) => r.item)
-    : shots;
+
+const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+export const isFilename = (value: string) =>
+  /\.(png|jpe?g|webp)$/i.test(value.trim());
+
+// One index per live library snapshot, shared across views, scopes and queries.
+export function createSearchIndex(rows: Shot[]) {
+  const fuse = new Fuse(rows, {
+    keys: [
+      "name",
+      { name: "text", getFn: (s: Shot) => normalize(s.text) },
+      { name: "intent", getFn: searchableIntent },
+      "category",
+      "tags",
+      { name: "objects", getFn: (s: Shot) => s.visual?.labels ?? [] },
+      { name: "summary", getFn: summaryFor },
+    ],
+    threshold: 0.34,
+    ignoreLocation: true,
+  });
+  return (scope: Shot[], input: string, field: SearchField = "all") => {
+    const term = normalize(input);
+    if (!term) return scope;
+    // Near-identical camera filenames often differ by just one digit.
+    if ((field === "name" || field === "all") && isFilename(term)) {
+      return scope.filter(
+        (row) => normalize(row.name).toLowerCase() === term.toLowerCase(),
+      );
+    }
+    const allowed = new Set(scope);
+    const matches = fuse.search(field === "all" ? term : { [field]: term });
+    return matches.filter((r) => allowed.has(r.item)).map((r) => r.item);
+  };
 }
-export function answer(shots: Shot[], input: string) {
-  const focused = focusedSearch(shots, input);
-  if (focused) return focused;
+export type SearchIndex = ReturnType<typeof createSearchIndex>;
+
+export function search(
+  shots: Shot[],
+  q: string,
+  index?: SearchIndex,
+  field: SearchField = "all",
+) {
+  if (!q.trim()) return shots;
+  if (field === "all" && !isFilename(q)) {
+    const focused = focusedSearch(shots, q);
+    if (focused) return focused;
+  }
+  return (index ?? createSearchIndex(shots))(shots, q, field);
+}
+
+export function answer(
+  shots: Shot[],
+  input: string,
+  index?: SearchIndex,
+  field: SearchField = "all",
+) {
+  if (field === "all" && !isFilename(input)) {
+    const focused = focusedSearch(shots, input);
+    if (focused) return focused;
+  }
   const { term } = question(input);
+  if (field !== "all" || isFilename(input)) {
+    const lookup = index ?? createSearchIndex(shots);
+    const literal = lookup(shots, input, field);
+    return literal.length || !term ? literal : lookup(shots, term, field);
+  }
   if (!term && !/\b(screenshots?|images?|photos?|shots?)\b/i.test(input))
     return [];
-  return fuzzy(shots, term);
+  return (index ?? createSearchIndex(shots))(shots, term);
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect, useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   ScanLine,
@@ -54,6 +54,11 @@ import {
 } from "../lib/library";
 import {
   answer,
+  createSearchIndex,
+  isFilename,
+  searchFields,
+  type SearchIndex,
+  type SearchField,
   categories,
   classify,
   hasTask,
@@ -174,7 +179,32 @@ function SceneStatus({ scene }: { scene: ReturnType<typeof useSceneSearch> }) {
     </div>
   );
 }
+function FieldPicker({
+  field,
+  change,
+}: {
+  field: SearchField;
+  change: (field: SearchField) => void;
+}) {
+  return (
+    <select
+      aria-label="Search field"
+      value={field}
+      onChange={(e) => change(e.target.value as SearchField)}
+    >
+      {Object.entries(searchFields).map(([key, label]) => (
+        <option key={key} value={key}>
+          {label}
+        </option>
+      ))}
+    </select>
+  );
+}
 function Chat({
+  words,
+  field,
+  changeField,
+  category,
   folders,
   view,
   go,
@@ -186,6 +216,10 @@ function Chat({
   scanning,
 }: {
   folders: FolderRow[];
+  words: SearchIndex;
+  field: SearchField;
+  changeField: (field: SearchField) => void;
+  category: string;
   view: string;
   go: (view: string) => void;
   initial: string;
@@ -200,8 +234,8 @@ function Chat({
   const last = history.at(-1);
   const scene = useSceneSearch(
     rows,
-    last ? answer(rows, last) : [],
-    last ?? "",
+    last ? answer(rows, last, words, field) : [],
+    field === "all" && last && !isFilename(last) ? last : "",
     index,
   );
   const matches = scene.results;
@@ -212,19 +246,31 @@ function Chat({
   }
   return (
     <Dialog title="Ask SnapIntent" close={close}>
-      <label>
-        Search in
-        <select value={view} onChange={(e) => go(e.target.value)}>
-          {views.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-          {folders.map((f) => (
-            <option key={f.id} value={f.id}>
-              Folder · {f.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="chat-filters">
+        <label>
+          Search in
+          <select value={view} onChange={(e) => go(e.target.value)}>
+            {views.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+            {folders.map((f) => (
+              <option key={f.id} value={f.id}>
+                Folder · {f.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Match
+          <FieldPicker field={field} change={changeField} />
+        </label>
+      </div>
+      {category && (
+        <button onClick={() => go(view)}>
+          Clear filter · {category}
+          <X />
+        </button>
+      )}
       <div className="chat">
         <div className={last ? "prompts compact" : "prompts"}>
           {[
@@ -254,7 +300,9 @@ function Chat({
         {last && (
           <>
             <p className="question">{last}</p>
-            {amountQuery(last) && <p>{amountQuery(last)?.label}</p>}
+            {field === "all" && amountQuery(last) && (
+              <p>{amountQuery(last)?.label}</p>
+            )}
             <SceneStatus scene={scene} />
             {!matches.length && (
               <p role="status">
@@ -264,7 +312,7 @@ function Chat({
               </p>
             )}
             <Results
-              key={JSON.stringify([view, last])}
+              key={JSON.stringify([view, last, field, category])}
               rows={matches}
               folders={folders}
               chat
@@ -783,6 +831,7 @@ export default function Home() {
     useLiveQuery(() => folderTable.orderBy("normalized").toArray(), []) ?? [];
   const [creating, create] = useState(false);
   const [view, change] = useState("Gallery"),
+    [field, changeField] = useState<SearchField>("all"),
     [q, query] = useState(""),
     [filter, choose] = useState(""),
     [lang, chooseLanguage] = useState(""),
@@ -801,6 +850,7 @@ export default function Home() {
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
   const all = rows ?? [];
+  const words = useMemo(() => createSearchIndex(rows ?? []), [rows]);
 
   const picker = useRef<HTMLInputElement>(null);
   const [reference, setReference] = useState<Reference>();
@@ -827,7 +877,12 @@ export default function Home() {
       : !filter || s.category === filter,
   );
   const scope = active ? similar(filtered, active) : filtered;
-  const scene = useSceneSearch(scope, search(scope, q), q, index.scenes);
+  const scene = useSceneSearch(
+    scope,
+    search(scope, q, words, field),
+    field === "all" && !isFilename(q) ? q : "",
+    index.scenes,
+  );
   const results =
     active || scene.enabled
       ? scene.results
@@ -860,6 +915,7 @@ export default function Home() {
     fail("");
   }
   function findSimilar(ref: Reference) {
+    changeField("all");
     returnFocus.current = null;
     go(view);
     open(undefined);
@@ -1083,7 +1139,11 @@ export default function Home() {
             <input
               type="search"
               aria-label="Search screenshots by description or text"
-              placeholder="Describe an image or ask a question…"
+              placeholder={
+                field === "all"
+                  ? "Describe an image or ask a question…"
+                  : "Search " + searchFields[field].toLowerCase() + "…"
+              }
               value={q}
               maxLength={300}
               onChange={(e) => query(e.target.value)}
@@ -1098,7 +1158,14 @@ export default function Home() {
           {gallery
             ? "Search all images"
             : "Searching only in " + (folder?.name ?? view)}{" "}
-          · Try “Show me birds in flight” or “Find code with HashMap”
+          ·{" "}
+          {field === "all"
+            ? "Try “Show me birds in flight” or “Find code with HashMap”"
+            : field === "name"
+              ? "Use a partial name for fuzzy search or include the extension for an exact match"
+              : field === "intent"
+                ? "Try “Compare prices” or a saved task title"
+                : "Matches words and approximate spellings in this field only"}
         </p>
         {!!scanning.length && scanProgress && (
           <ScanMeter value={scanProgress} remaining={scanning.length} />
@@ -1128,6 +1195,7 @@ export default function Home() {
             <ImageSearch />
             Search by image
           </button>
+          <FieldPicker field={field} change={changeField} />
           <select
             aria-label="Category filter"
             value={filter}
@@ -1165,6 +1233,17 @@ export default function Home() {
               <option value={1}>Oldest first</option>
             </select>
           )}
+          {(q || filter || field !== "all" || active) && (
+            <button
+              onClick={() => {
+                go(view);
+                changeField("all");
+              }}
+            >
+              <X />
+              Clear search
+            </button>
+          )}
         </section>
         <SceneStatus scene={scene} />
         {active && (
@@ -1195,7 +1274,9 @@ export default function Home() {
               Analyzing images on this device · {index.remaining} remaining
             </p>
           ))}
-        {amountQuery(q) && <p role="status">{amountQuery(q)?.label}</p>}
+        {field === "all" && amountQuery(q) && (
+          <p role="status">{amountQuery(q)?.label}</p>
+        )}
         {!upload && error && <p role="alert">{error}</p>}
         {!rows ? (
           "Loading library…"
@@ -1225,7 +1306,7 @@ export default function Home() {
                 : active
                   ? "Try another image or clear the search."
                   : q || filter
-                    ? "Try another word or category."
+                    ? "Try another spelling or clear the search to see this collection."
                     : folder
                       ? "Add screenshots here or select images in Gallery and choose Move to folder."
                       : view === "Favorites"
@@ -1252,6 +1333,7 @@ export default function Home() {
             key={JSON.stringify([
               view,
               q,
+              field,
               filter,
               lang,
               !!active,
@@ -1325,11 +1407,15 @@ export default function Home() {
       )}
       {chat && (
         <Chat
+          words={words}
+          field={field}
+          changeField={changeField}
+          category={lang || filter}
           folders={folders}
           view={view}
           go={go}
           initial={q.trim()}
-          rows={collection}
+          rows={filtered}
           index={index.scenes}
           close={() => toggle(false)}
           select={select}
