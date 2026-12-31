@@ -7,6 +7,43 @@ export type Folder = { id: string; name: string; normalized: string };
 export const folders: Table<Folder, string> = db.table("folders");
 export const library: Table<Shot, string> = db.table("shots");
 
+type ReviewChanges = Partial<
+  Pick<
+    Shot,
+    | "summaryOverride"
+    | "text"
+    | "ocr"
+    | "category"
+    | "categoryConfirmed"
+    | "privacy"
+    | "language"
+    | "tags"
+    | "title"
+    | "due"
+    | "status"
+    | "created"
+  >
+>;
+
+// Compare against the snapshot the editor opened, inside the same write
+// transaction. Background captions, favorites and view times can change freely.
+export function saveReview(original: Shot, changes: ReviewChanges) {
+  return db.transaction("rw", library, async () => {
+    const latest = await library.get(original.id);
+    if (!latest) return "removed";
+    for (const key of Object.keys(changes) as (keyof ReviewChanges)[]) {
+      const same =
+        key === "tags"
+          ? JSON.stringify(original.tags ?? []) ===
+            JSON.stringify(latest.tags ?? [])
+          : original[key] === latest[key];
+      if (!same) return "conflict";
+    }
+    await library.update(original.id, changes);
+    return "saved";
+  });
+}
+
 // Dexie can wrap a DOMException in a transaction or per-record bulk error.
 export function quotaExceeded(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;

@@ -78,6 +78,14 @@ See the [Day 11 examples and rule checks](evidence/daily-logs/day-11.md). After 
 
 Open **Fern Studio.png** to review its text or run **Scan text locally**. **Save edits** updates the screenshot. Choose **Add task** only if you want a reminder. Check the proposed title and date before choosing **Create task**. In **Tasks**, open the image and choose **Manage task** to complete or remove the reminder. Removing a task keeps the image.
 
+### Keeping optional tasks safe
+
+Leave the deadline empty if you’re unsure. In **Manage task**, choose **Complete** for finished work or **Dismiss** for a reminder you no longer need. Both stay in **Tasks**. To correct a title or deadline later, choose **Save without reopening**. Choose **Reopen task** to return it to pending.
+
+Screenshot edits and task changes save together. If another tab changed the same record, copy any draft text you need before closing and reopening the screenshot. If storage is full, leave the editor open, free space and retry. Unsaved drafts are lost on reload. Saved tasks and images live in the current browser profile at the same site address. Clearing site data can erase them.
+
+After building, run `npm.cmd run test:e2e -- task-safety.spec.ts --trace off` for [Day 13 task checks](evidence/daily-logs/day-13.md).
+
 ## Ask SnapIntent
 
 After saving an upload, keep the tab open while the browser scans each image. Text summaries use readable details such as payment amounts, deadlines and code operations. For older unscanned screenshots, open the image, scan it and save edits.

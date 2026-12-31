@@ -42,6 +42,7 @@ import { summaryFor } from "../lib/summary";
 import { ImageSummary } from "./ImageSummary";
 import {
   library,
+  saveReview,
   check,
   demo,
   shot,
@@ -408,6 +409,10 @@ function Review({
   close: (deleted?: boolean) => void;
   findSimilar: (ref: Reference) => void;
 }) {
+  const [original] = useState(initial);
+  const taskButton = useRef<HTMLButtonElement>(null);
+  const returnToTask = useRef(false);
+  const deadline = useRef<HTMLInputElement>(null);
   const [row, set] = useState(initial),
     [error, fail] = useState(warning),
     [busy, progress] = useState<ScanProgress>(),
@@ -424,6 +429,12 @@ function Review({
     suggestion?: ReturnType<typeof predict>;
   }>();
   const [tags, editTags] = useState(() => initial.tags?.join(", ") ?? "");
+  useLayoutEffect(() => {
+    if (!task && returnToTask.current) {
+      returnToTask.current = false;
+      taskButton.current?.focus();
+    }
+  }, [task]);
   const edited =
     row.summaryOverride !== initial.summaryOverride ||
     row.text !== initial.text ||
@@ -466,7 +477,7 @@ function Review({
     taskChanges: Pick<Shot, "status" | "title" | "due" | "created"> = {},
   ) {
     try {
-      const saved = await library.update(row.id, {
+      const saved = await saveReview(original, {
         summaryOverride: row.summaryOverride?.trim() || undefined,
         text: row.text,
         ocr: row.ocr,
@@ -477,7 +488,12 @@ function Review({
         tags: splitTags(tags),
         ...taskChanges,
       });
-      if (!saved) return fail("This screenshot was removed in another tab.");
+      if (saved === "removed")
+        return fail("This screenshot was removed in another tab.");
+      if (saved === "conflict")
+        return fail(
+          "Changes weren’t saved. This screenshot or task changed in another tab. Copy any edits you need, then close and reopen the screenshot.",
+        );
       close();
     } catch (e) {
       fail(
@@ -500,11 +516,13 @@ function Review({
     editTask({ title: suggestion.title, due: suggestion.due, suggestion });
   }
   function cancelTask() {
+    returnToTask.current = true;
     editTask(undefined);
     fail("");
   }
   function saveTask(status: "pending" | "completed" | "dismissed") {
     if (!task?.title.trim()) return fail("Enter a task title first.");
+    if (!deadline.current?.reportValidity()) return;
     return save({
       title: task.title.trim(),
       due: task.due,
@@ -520,6 +538,7 @@ function Review({
         close={cancelTask}
       >
         <Preview row={row} />
+        {attached && <p>Task status · {row.status}</p>}
         {task.suggestion && (
           <div className="suggestion">
             <b>
@@ -561,6 +580,9 @@ function Review({
           Deadline (optional)
           <input
             type="date"
+            ref={deadline}
+            min="0001-01-01"
+            max="9999-12-31"
             value={task.due}
             onChange={(e) => editTask({ ...task, due: e.target.value })}
           />
@@ -578,6 +600,15 @@ function Review({
                 : "Reopen task"}
           </button>
           <button onClick={cancelTask}>Cancel</button>
+          {(row.status === "completed" || row.status === "dismissed") && (
+            <button
+              onClick={() =>
+                saveTask(row.status === "completed" ? "completed" : "dismissed")
+              }
+            >
+              Save without reopening
+            </button>
+          )}
           {row.status === "pending" && (
             <>
               <button onClick={() => saveTask("completed")}>Complete</button>
@@ -792,7 +823,7 @@ function Review({
         <button disabled={!!busy} className="primary" onClick={() => save()}>
           Save edits
         </button>
-        <button disabled={!!busy} onClick={openTask}>
+        <button ref={taskButton} disabled={!!busy} onClick={openTask}>
           <ListChecks />
           {attached ? "Manage task" : "Add task"}
         </button>
