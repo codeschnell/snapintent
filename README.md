@@ -44,6 +44,14 @@ Valid images remain ready when other files fail. Compress oversized files or exp
 
 See the [Day 7 upload demo](evidence/daily-logs/day-07.md) for the mixed batch and test instructions.
 
+### Local storage and recovery
+
+When you confirm Save, SnapIntent records the original files, filenames and upload time in IndexedDB through Dexie. A batch saves together. If storage fills up before the save completes, the selection stays in the dialog. Remove some files from the batch or free space and retry. Closing the dialog or refreshing discards unsaved selections. Avoid clearing this site's data if you want to keep your library.
+
+Text and image analysis happen after the originals are saved. If text indexing stops, open an affected image, choose **Scan text locally**, then **Save edits**. A failed last-viewed update still lets you open the image. Confirming **Delete** removes the screenshot, its optional task, favorite flag and folder membership. The folder and other images stay in place.
+
+After a build, run `npm.cmd run test:e2e -- storage.spec.ts --trace off` for the [Day 8 persistence, deletion and quota checks](evidence/daily-logs/day-08.md).
+
 ### Optional tasks and edits
 
 Open **Fern Studio.png** to review its text or run **Scan text locally**. **Save edits** updates the screenshot. Choose **Add task** only if you want a reminder. Check the proposed title and date before choosing **Create task**. In **Tasks**, open the image and choose **Manage task** to complete or remove the reminder. Removing a task keeps the image.

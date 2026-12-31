@@ -49,6 +49,7 @@ export function useSceneSearch(
     enabled: !!prompt,
     pending: !!prompt && !failed && (!current || index.remaining > 0),
     failed,
+    storageFull: index.storageFull,
     ready: !!ranked,
     results,
     showAll,

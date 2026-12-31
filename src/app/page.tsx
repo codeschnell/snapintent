@@ -48,6 +48,9 @@ import {
   markViewed,
   imageTypes,
   maxImageMiB,
+  quotaExceeded,
+  fullStorage,
+  saveBatch,
 } from "../lib/library";
 import {
   answer,
@@ -107,7 +110,9 @@ function SceneStatus({ scene }: { scene: ReturnType<typeof useSceneSearch> }) {
       <ImageSearch aria-hidden="true" />
       <span>
         {scene.failed
-          ? "Image comparison paused. Text and label search still work."
+          ? scene.storageFull
+            ? fullStorage
+            : "Image comparison paused. Text and label search still work."
           : scene.pending
             ? scene.ready
               ? `Analyzing images locally · ${scene.total - scene.remaining} of ${scene.total}`
@@ -277,15 +282,17 @@ function Chat({
 }
 function Review({
   initial,
+  warning,
   close,
   findSimilar,
 }: {
   initial: Shot;
+  warning: string;
   close: () => void;
   findSimilar: (ref: Reference) => void;
 }) {
   const [row, set] = useState(initial),
-    [error, fail] = useState(""),
+    [error, fail] = useState(warning),
     [busy, progress] = useState("");
   const hints = classify(row.text);
   const attached = hasTask(row);
@@ -330,7 +337,7 @@ function Review({
     taskChanges: Pick<Shot, "status" | "title" | "due" | "created"> = {},
   ) {
     try {
-      await library.update(row.id, {
+      const saved = await library.update(row.id, {
         summaryOverride: row.summaryOverride?.trim() || undefined,
         text: row.text,
         ocr: row.ocr,
@@ -340,9 +347,14 @@ function Review({
         tags: splitTags(tags),
         ...taskChanges,
       });
+      if (!saved) return fail("This screenshot was removed in another tab.");
       close();
-    } catch {
-      fail("Could not save. Check available browser storage.");
+    } catch (e) {
+      fail(
+        quotaExceeded(e)
+          ? fullStorage
+          : "Could not save. Check available browser storage.",
+      );
     }
   }
   function openTask() {
@@ -432,6 +444,7 @@ function Review({
     );
   return (
     <Dialog key="screenshot" title="Review screenshot" close={close}>
+      <p role="alert">{error}</p>
       <Preview row={row} />
       <div className="review-favorite">
         <Favorite row={initial} />{" "}
@@ -577,7 +590,6 @@ function Review({
           <Trash2 />
         </button>
       </div>
-      <p role="alert">{error}</p>
     </Dialog>
   );
 }
@@ -598,6 +610,7 @@ export default function Home() {
     [preview, reveal] = useState(false),
     [reverse, sort] = useState(false),
     [current, open] = useState<Shot>(),
+    [viewWarning, warn] = useState(""),
     [batch, stage] = useState<Shot[]>([]),
     [skipped, rejectFiles] = useState<string[]>([]),
     [upload, show] = useState(false),
@@ -661,7 +674,13 @@ export default function Home() {
     try {
       await work();
     } catch (e) {
-      fail(e instanceof Error ? e.message : "Check browser storage and retry.");
+      fail(
+        quotaExceeded(e)
+          ? fullStorage
+          : e instanceof Error
+            ? e.message
+            : "Check browser storage and retry.",
+      );
     } finally {
       wait(false);
     }
@@ -698,22 +717,32 @@ export default function Home() {
     fail("");
   }
   function select(s: Shot) {
+    warn("");
     markViewed(s.id)
       .then((viewed) => {
         if (viewed) open({ ...s, viewed });
       })
-      .catch(() => fail("Cannot open screenshot. Check storage."));
+      .catch((e) => {
+        // A failed metadata write must not block reading or deleting the original.
+        warn(
+          "Last viewed time was not saved. " +
+            (quotaExceeded(e) ? fullStorage : "Check browser storage."),
+        );
+        open(s);
+      });
   }
   async function importBatch() {
-    await library.db.transaction("rw", library, () =>
-      library.bulkAdd(
-        batch.map((s) => ({
-          ...s,
-          folderId: folder?.id,
-          privacy: hideBatch ? ("hide" as const) : undefined,
-        })),
-      ),
-    );
+    try {
+      await saveBatch(batch, folder?.id, hideBatch);
+    } catch (e) {
+      fail(
+        (quotaExceeded(e)
+          ? "Browser storage is full."
+          : "Could not save this batch.") +
+          " No images from this batch were saved. Remove some files or free up space, then retry.",
+      );
+      return;
+    }
     cancel();
     go(folder?.id ?? "Gallery");
     queue(batch.map((s) => s.id));
@@ -744,6 +773,12 @@ export default function Home() {
           });
         queue((ids) => ids.slice(1));
       }
+    } catch (e) {
+      fail(
+        "Images saved, but text indexing stopped. " +
+          (quotaExceeded(e) ? fullStorage : "Check browser storage.") +
+          " Open an image to retry scanning.",
+      );
     } finally {
       queue([]);
     }
@@ -941,8 +976,9 @@ export default function Home() {
           (index.failed ? (
             <div className="visual-mode">
               <p>
-                Object labels and reference search paused. Check that your
-                browser supports WebGL and workers.
+                {index.storageFull
+                  ? fullStorage
+                  : "Object labels and reference search paused. Check that your browser supports WebGL and workers."}
               </p>
               <button onClick={index.retry}>Retry analysis</button>
             </div>
@@ -1089,6 +1125,7 @@ export default function Home() {
       )}
       {current && (
         <Review
+          warning={viewWarning}
           initial={all.find((s) => s.id === current.id) ?? current}
           findSimilar={findSimilar}
           close={() => {

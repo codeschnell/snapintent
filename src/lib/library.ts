@@ -6,6 +6,47 @@ db.version(2).stores({ folders: "id,&normalized" });
 export type Folder = { id: string; name: string; normalized: string };
 export const folders: Table<Folder, string> = db.table("folders");
 export const library: Table<Shot, string> = db.table("shots");
+
+// Dexie can wrap a DOMException in a transaction or per-record bulk error.
+export function quotaExceeded(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { name, inner, failures, cause } = error as {
+    name?: string;
+    inner?: unknown;
+    failures?: unknown[];
+    cause?: unknown;
+  };
+  return (
+    name === "QuotaExceededError" ||
+    (Array.isArray(failures) && failures.some(quotaExceeded)) ||
+    (!!inner && inner !== error && quotaExceeded(inner)) ||
+    (!!cause && cause !== error && quotaExceeded(cause))
+  );
+}
+
+export const fullStorage =
+  "Browser storage is full. Free up space and try again.";
+
+export async function saveBatch(
+  rows: Shot[],
+  folderId: string | undefined,
+  hide: boolean,
+) {
+  // Wait for transaction commit before clearing the in-memory selection or starting OCR.
+  const uploaded = Date.now();
+  await db.transaction("rw", library, folders, async () => {
+    if (folderId && !(await folders.get(folderId)))
+      throw Error("Folder unavailable. Reopen Gallery and try again.");
+    await library.bulkAdd(
+      rows.map((row) => ({
+        ...row,
+        uploaded,
+        folderId,
+        privacy: hide ? ("hide" as const) : row.privacy,
+      })),
+    );
+  });
+}
 export async function fileImages(
   ids: string[],
   destination: string,

@@ -1,6 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { FolderInput, Heart, X } from "lucide-react";
-import { library, fileImages, type Folder } from "../lib/library";
+import {
+  library,
+  fileImages,
+  fullStorage,
+  quotaExceeded,
+  type Folder,
+} from "../lib/library";
 import { masked } from "../lib/retrieval";
 import type { Shot } from "../lib/rules";
 import { Dialog } from "./Dialog";
@@ -39,7 +45,11 @@ export function FolderDialog({
             done(await fileImages(ids, destination, name));
           } catch (e) {
             fail(
-              e instanceof Error ? e.message : "Could not save this folder.",
+              quotaExceeded(e)
+                ? fullStorage
+                : e instanceof Error
+                  ? e.message
+                  : "Could not save this folder.",
             );
             wait(false);
           }
@@ -99,7 +109,7 @@ export function FolderDialog({
 }
 
 export function Favorite({ row }: { row: Shot }) {
-  const [error, fail] = useState(false);
+  const [error, fail] = useState("");
   return (
     <label
       className="heart"
@@ -112,16 +122,18 @@ export function Favorite({ row }: { row: Shot }) {
         }
         checked={!!row.favorite}
         onChange={async (e) => {
-          fail(false);
+          fail("");
           try {
             await library.update(row.id, { favorite: e.target.checked });
-          } catch {
-            fail(true);
+          } catch (error) {
+            fail(
+              quotaExceeded(error) ? fullStorage : "Could not save favorite",
+            );
           }
         }}
       />
       <Heart aria-hidden="true" />
-      {error && <span role="alert">Could not save favorite</span>}
+      {error && <span role="alert">{error}</span>}
     </label>
   );
 }

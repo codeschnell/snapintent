@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { library } from "../lib/library";
+import { library, fullStorage, quotaExceeded } from "../lib/library";
 import type { Shot } from "../lib/rules";
 import { textSummary } from "../lib/summary";
 import { workerQueue } from "../lib/workerQueue";
@@ -32,7 +32,7 @@ export function ImageSummary({
   change: (value: string) => void;
 }) {
   const [editing, edit] = useState(false);
-  const [failed, fail] = useState(false);
+  const [failed, fail] = useState("");
   const [visual, preferVisual] = useState(false);
   const text = textSummary(row);
   const wantsImage = visual || !text;
@@ -48,8 +48,13 @@ export function ImageSummary({
     // Avoid loading the model for quick tag edits and gallery navigation.
     const timer = setTimeout(
       () =>
-        generate(id, image).catch(() => {
-          if (!closed) fail(true);
+        generate(id, image).catch((error) => {
+          if (!closed)
+            fail(
+              quotaExceeded(error)
+                ? fullStorage
+                : "Couldn’t load the local caption model.",
+            );
         }),
       visual ? 0 : 1400,
     );
@@ -93,9 +98,7 @@ export function ImageSummary({
             {value ||
               (pending
                 ? "Describing the image on this device…"
-                : failed
-                  ? "Couldn’t load the local caption model."
-                  : "No clear subject or readable text found.")}
+                : failed || "No clear subject or readable text found.")}
           </div>
           {pending && value && (
             <small>Describing the image on this device…</small>
@@ -104,7 +107,7 @@ export function ImageSummary({
             <small>Automatic caption · Check the details</small>
           )}
           {failed && wantsImage && (
-            <button onClick={() => fail(false)}>Retry caption</button>
+            <button onClick={() => fail("")}>Retry caption</button>
           )}
           {text && !row.summaryOverride?.trim() && (
             <button onClick={() => preferVisual(!visual)}>

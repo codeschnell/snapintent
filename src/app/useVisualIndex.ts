@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { library } from "../lib/library";
+import { library, quotaExceeded } from "../lib/library";
 import { analyze } from "../lib/visual";
 import { embed } from "../lib/semantic";
 import type { Shot } from "../lib/rules";
@@ -24,7 +24,8 @@ async function indexBatch(rows: Shot[], feature: Feature) {
   if (changes.length) await library.bulkUpdate(changes);
 }
 function useIndex(rows: Shot[], feature: Feature, enabled: boolean) {
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"quota" | "other">();
+  const failed = !!failure;
   const running = useRef(false);
   const [attempt, step] = useState(0);
   const missing = rows.filter((s) => !s[feature]);
@@ -32,13 +33,18 @@ function useIndex(rows: Shot[], feature: Feature, enabled: boolean) {
     if (!enabled || !missing.length || running.current || failed) return;
     running.current = true;
     indexBatch(missing.slice(0, 8), feature)
-      .catch(() => setFailed(true))
+      .catch((error) => setFailure(quotaExceeded(error) ? "quota" : "other"))
       .finally(() => {
         running.current = false;
         step((n) => n + 1);
       });
   }, [missing, failed, attempt, enabled, feature]);
-  return { remaining: missing.length, failed, retry: () => setFailed(false) };
+  return {
+    remaining: missing.length,
+    failed,
+    storageFull: failure === "quota",
+    retry: () => setFailure(undefined),
+  };
 }
 
 export function useVisualIndex(rows: Shot[]) {
