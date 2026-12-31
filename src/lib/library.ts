@@ -41,12 +41,14 @@ export async function markViewed(id: string) {
   const viewed = Date.now();
   return (await library.update(id, { viewed })) ? viewed : undefined;
 }
+export const maxImageMiB = 10;
+export const imageTypes = ["image/png", "image/jpeg", "image/webp"];
 export async function check(image: Blob) {
-  if (
-    !["image/png", "image/jpeg", "image/webp"].includes(image.type) ||
-    image.size > 10 * 1024 ** 2
-  )
-    throw Error("Choose a PNG, JPEG or WebP up to 10 MB.");
+  if (image.size > maxImageMiB * 1024 ** 2)
+    throw Error(`Too large. Resize or compress to ${maxImageMiB} MiB or less.`);
+  if (!image.size) throw Error("Empty file. Save a new copy and try again.");
+  if (!imageTypes.includes(image.type))
+    throw Error("Unsupported format. Export as PNG, JPEG or WebP.");
   const bytes = new Uint8Array(await image.slice(0, 12).arrayBuffer());
   const signature = String.fromCharCode(...bytes);
   if (
@@ -56,9 +58,15 @@ export async function check(image: Blob) {
         ? signature.startsWith("\xff\xd8\xff")
         : signature.startsWith("RIFF") && signature.endsWith("WEBP"))
   )
-    throw Error("Invalid image format.");
-  const bitmap = await createImageBitmap(image);
-  bitmap.close();
+    throw Error(
+      "File contents do not match the format. Re-export the original image.",
+    );
+  try {
+    const bitmap = await createImageBitmap(image);
+    bitmap.close();
+  } catch {
+    throw Error("Cannot decode this image. Save a fresh copy and retry.");
+  }
 }
 export function shot(image: Blob, name: string, text = ""): Shot {
   const { category } = classify(text);

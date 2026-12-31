@@ -34,6 +34,16 @@ The first build or development start needs internet access to fetch about 89 MB 
 4. Open Nature or choose it under **Search in** in chat. Search for “birds” again. Only images in Nature are eligible, including when ranking by appearance or searching with a reference. Choose **Gallery** to search everything.
 5. Each image belongs to at most one folder. Moving changes its folder without making another copy. Choose **No folder** to unfile it. Favorites and tasks stay attached. Folder names and favorites are saved immediately in local IndexedDB and visible even when previews are hidden.
 
+### Add screenshots
+
+Drop one or more images onto the app or choose **Add screenshots**. Each PNG, JPEG or WebP can be up to 10 MiB (10,485,760 bytes). Open a folder first to save there. Images stay out of the library until you confirm.
+
+Choose **Preview selected images** to check thumbnails, names, formats and sizes. Use the × on a row to remove it. Adding files hides the previews again. Canceling a file picker leaves previous selections intact. **Cancel** in the upload dialog discards the whole batch. For sensitive images, check **Always hide these previews until opened** before saving.
+
+Valid images remain ready when other files fail. Compress oversized files or export a fresh copy of an unreadable image in a supported format. Changing an extension alone does not convert a file. Add the corrected files or save just the accepted ones. Keep the tab open for local recognition after saving.
+
+See the [Day 7 upload demo](evidence/daily-logs/day-07.md) for the mixed batch and test instructions.
+
 ### Optional tasks and edits
 
 Open **Fern Studio.png** to review its text or run **Scan text locally**. **Save edits** updates the screenshot. Choose **Add task** only if you want a reminder. Check the proposed title and date before choosing **Create task**. In **Tasks**, open the image and choose **Manage task** to complete or remove the reminder. Removing a task keeps the image.

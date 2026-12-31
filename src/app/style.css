@@ -845,3 +845,88 @@ dialog .pick {
     margin-bottom: -10px;
   }
 }
+
+dialog .drop-area {
+  background: #f8f7ff;
+  border: 2px dashed #cdc3f8;
+  border-radius: 15px;
+  padding: 16px;
+  cursor: pointer;
+}
+.drop-area span,
+.upload-list span {
+  display: block;
+  color: #68647d;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.drop-area input {
+  color: transparent;
+  padding: 0;
+  margin-top: 12px;
+  border: none;
+  background: none;
+}
+.drop-area input::file-selector-button {
+  color: var(--violet);
+  background: #ebe6ff;
+  border-radius: 9px;
+  font-weight: 600;
+  padding: 9px 12px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.skipped {
+  background: #fff3ed;
+  color: #893617;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 22dvh;
+  overflow: auto;
+}
+.skipped li {
+  margin-top: 4px;
+}
+.toggle-preview {
+  color: var(--violet);
+  padding: 6px 0;
+  border: none;
+}
+.upload-list {
+  max-height: 30dvh;
+  overflow: auto;
+  padding: 0 4px;
+}
+.upload-list li,
+.upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.upload-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid #ebe9f4;
+}
+.upload-list div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  flex: 1;
+}
+.upload-list img {
+  margin: 0;
+  width: 82px;
+  height: 60px;
+  background: #f4f2fb;
+}
+.upload-list button {
+  padding: 8px;
+}
+.upload-actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}

@@ -40,7 +40,15 @@ import {
 import { readImage } from "../lib/scan";
 import { summaryFor } from "../lib/summary";
 import { ImageSummary } from "./ImageSummary";
-import { library, check, demo, shot, markViewed } from "../lib/library";
+import {
+  library,
+  check,
+  demo,
+  shot,
+  markViewed,
+  imageTypes,
+  maxImageMiB,
+} from "../lib/library";
 import {
   answer,
   categories,
@@ -591,6 +599,7 @@ export default function Home() {
     [reverse, sort] = useState(false),
     [current, open] = useState<Shot>(),
     [batch, stage] = useState<Shot[]>([]),
+    [skipped, rejectFiles] = useState<string[]>([]),
     [upload, show] = useState(false),
     [chat, toggle] = useState(false),
     [scanning, queue] = useState<string[]>([]),
@@ -660,6 +669,8 @@ export default function Home() {
   function files(list: File[]) {
     if (!list.length) return;
     show(true);
+    reveal(false);
+    rejectFiles([]);
     run(async () => {
       const valid: Shot[] = [],
         errors: string[] = [];
@@ -667,19 +678,19 @@ export default function Home() {
         try {
           await check(file);
           valid.push(shot(file, file.name));
-        } catch {
-          errors.push(file.name);
+        } catch (e) {
+          errors.push(
+            file.name +
+              " — " +
+              (e instanceof Error ? e.message : "Choose another file."),
+          );
         }
       stage((prev) => prev.concat(valid));
-      if (errors.length)
-        fail(
-          "Skipped " +
-            errors.join(", ") +
-            ". Select valid PNG, JPEG or WebP images up to 10 MB each.",
-        );
+      rejectFiles(errors);
     });
   }
   function cancel() {
+    rejectFiles([]);
     stage([]);
     show(false);
     protect(false);
@@ -855,7 +866,7 @@ export default function Home() {
             ref={picker}
             aria-label="Reference image"
             type="file"
-            accept="image/png,image/jpeg,image/webp"
+            accept={imageTypes.join(",")}
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -1093,54 +1104,101 @@ export default function Home() {
             if (!busy) cancel();
           }}
         >
-          <p>
-            Drop images or choose files. PNG, JPEG or WebP up to 10 MB each.
-            After saving, keep this tab open while objects and text are
-            recognized on your device.
-          </p>
-          <input
-            type="file"
-            multiple
-            disabled={busy}
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(e) => {
-              files(Array.from(e.target.files ?? []));
-              e.target.value = "";
-            }}
-          />
+          <label className="drop-area">
+            Drop images here or choose files
+            <span>PNG, JPEG or WebP · Up to {maxImageMiB} MiB per image</span>
+            <input
+              type="file"
+              multiple
+              disabled={busy}
+              accept={imageTypes.join(",")}
+              onChange={(e) => {
+                files(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {busy && <p role="status">Processing locally…</p>}
+          {!!skipped.length && (
+            <div className="skipped" role="alert">
+              <b>
+                Skipped {skipped.length}{" "}
+                {skipped.length === 1 ? "file" : "files"}
+              </b>
+              <ul>
+                {skipped.map((issue, i) => (
+                  <li key={i}>{issue}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {!!batch.length && (
             <>
               <p>
-                {batch.length} selected. Payment and credential cues
-                automatically hide previews after scanning. For sensitive files,
-                choose to hide the whole batch.
+                <b>{batch.length} ready to save.</b> Keep this tab open after
+                saving for local image and text recognition.
               </p>
               <label className="privacy-choice">
                 <input
                   type="checkbox"
                   checked={hideBatch}
                   disabled={busy}
-                  onChange={(e) => protect(e.target.checked)}
+                  onChange={(e) => {
+                    protect(e.target.checked);
+                    reveal(false);
+                  }}
                 />
                 Always hide these previews until opened
               </label>
-              <button aria-expanded={preview} onClick={() => reveal(!preview)}>
+              <button
+                className="toggle-preview"
+                disabled={busy}
+                aria-expanded={preview}
+                onClick={() => reveal(!preview)}
+              >
                 {preview ? "Hide previews" : "Preview selected images"}
               </button>
             </>
           )}
-          {preview && batch.map((s) => <Preview key={s.id} row={s} />)}
-          <p role="alert">{error}</p>
-          <button
-            className="primary"
-            disabled={busy || !batch.length}
-            onClick={() => run(importBatch)}
-          >
-            {folder ? "Save to " + folder.name : "Save to gallery"}
-          </button>{" "}
-          <button disabled={busy} onClick={cancel}>
-            Cancel
-          </button>
+          {preview && (
+            <ul className="upload-list">
+              {batch.map((s) => (
+                <li key={s.id}>
+                  <Preview row={s} />
+                  <div>
+                    <b>{s.name}</b>
+                    <span>
+                      {s.image.type.slice(6).toUpperCase()} ·{" "}
+                      {Math.ceil(s.image.size / 1024)} KiB
+                    </span>
+                  </div>
+                  <button
+                    disabled={busy}
+                    aria-label={"Remove " + s.name}
+                    onClick={() => {
+                      stage(batch.filter((item) => item.id !== s.id));
+                      if (batch.length === 1) reveal(false);
+                    }}
+                  >
+                    <X />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div className="upload-actions">
+            <button
+              className="primary"
+              disabled={busy || !batch.length}
+              onClick={() => run(importBatch)}
+            >
+              {folder ? "Save to " + folder.name : "Save to gallery"}
+            </button>{" "}
+            <button disabled={busy} onClick={cancel}>
+              Cancel
+            </button>
+          </div>
         </Dialog>
       )}
     </div>

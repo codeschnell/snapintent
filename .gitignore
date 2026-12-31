@@ -22,6 +22,8 @@ backups/
 *.env
 evidence/screenshots/*
 !evidence/screenshots/README.md
+!evidence/screenshots/day-07-batch.png
+!evidence/screenshots/day-07-saved.png
 *backup*.json
 .DS_Store
 

@@ -22,6 +22,8 @@ export function Dialog({
       ref={ref}
       aria-labelledby={heading}
       onCancel={(e) => {
+        // A file picker can also emit cancel. Keep the staged batch intact.
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         close();
       }}
