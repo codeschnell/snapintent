@@ -34,6 +34,14 @@ The first build or development start needs internet access to fetch about 89 MB 
 4. Open Nature or choose it under **Search in** in chat. Search for “birds” again. Only images in Nature are eligible, including when ranking by appearance or searching with a reference. Choose **Gallery** to search everything.
 5. Each image belongs to at most one folder. Moving changes its folder without making another copy. Choose **No folder** to unfile it. Favorites and tasks stay attached. Folder names and favorites are saved immediately in local IndexedDB and visible even when previews are hidden.
 
+### Browse the gallery
+
+Choose **Newest first** or **Oldest first** to sort by the time you saved an image. Visual searches keep their similarity ranking. While text scanning runs, the thumbnail and filename stay covered. **Analyzing** means the device is preparing image features. **Ready** means the initial processing has finished. A visual caption can still be generated when you open the image.
+
+Open a card to see its filename, time added, format, size and folder, if assigned. Expand **Possible objects** to inspect the model's guesses. They can be wrong. Press Escape to return to the card. The trash button asks for confirmation before deleting the image and any attached task.
+
+See the [Day 9 gallery walkthrough](evidence/daily-logs/day-09.md). After building, run `npm.cmd run test:e2e -- gallery.spec.ts --trace off` to check the gallery at phone and desktop widths.
+
 ### Add screenshots
 
 Drop one or more images onto the app or choose **Add screenshots**. Each PNG, JPEG or WebP can be up to 10 MiB (10,485,760 bytes). Open a folder first to save there. Images stay out of the library until you confirm.

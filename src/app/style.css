@@ -527,7 +527,7 @@ dialog fieldset,
   margin: -12px 0 18px;
 }
 .visual-mode p,
-.visual-details p {
+.visual-details details {
   color: inherit;
   flex: 1;
   min-width: 135px;
@@ -538,8 +538,10 @@ dialog fieldset,
   color: #5136b2;
   padding: 9px 12px;
 }
-.visual-details b {
-  display: block;
+.visual-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
 }
 .visual-progress {
   margin: 10px 0 16px;
@@ -595,7 +597,7 @@ header {
 }
 .ask-box,
 .ask-box label,
-.review-favorite {
+.file-info {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -729,10 +731,52 @@ dialog .pick {
   gap: 7px;
   padding: 4px;
 }
-.review-favorite {
-  justify-content: center;
+.file-info {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
   margin: 0 0 16px;
   font-size: 14px;
+}
+.file-info p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+.file-info .heart {
+  flex: none;
+}
+.cards .card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+}
+.cards .processing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 0;
+  color: #87500c;
+}
+.processing::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.processing[data-state="Ready"] {
+  color: #18765c;
+}
+.processing[data-state="Analyzing"] {
+  color: var(--violet);
 }
 @media (max-width: 800px) {
   nav.folders,

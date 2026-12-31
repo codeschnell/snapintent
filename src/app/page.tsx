@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   ScanLine,
@@ -63,7 +63,22 @@ import {
   type Shot,
 } from "../lib/rules";
 
-function HiddenPreview({ pending = false }: { pending?: boolean }) {
+const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const addedLabel = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function needsScan(row: Shot) {
+  return row.ocr.startsWith("Scan failed") || row.ocr === "Ready to scan";
+}
+function HiddenPreview({
+  pending = false,
+  retry = false,
+}: {
+  pending?: boolean;
+  retry?: boolean;
+}) {
   return (
     <>
       <span className="cover">
@@ -71,9 +86,35 @@ function HiddenPreview({ pending = false }: { pending?: boolean }) {
       </span>
       <span className="hidden-copy">
         <b>Hidden screenshot</b>
-        {pending ? "Scanning locally…" : "Open to view"}
+        {pending
+          ? "Scanning locally…"
+          : retry
+            ? "Open to retry scan"
+            : "Open to view"}
       </span>
     </>
+  );
+}
+function CardFooter({ row, paused }: { row: Shot; paused: boolean }) {
+  const status = needsScan(row)
+    ? "Scan needed"
+    : row.visual
+      ? "Ready"
+      : paused
+        ? "Analysis paused"
+        : "Analyzing";
+  return (
+    <span className="card-footer">
+      <time
+        dateTime={new Date(row.uploaded).toISOString()}
+        title={addedLabel.format(row.uploaded)}
+      >
+        {dateLabel.format(row.uploaded)}
+      </time>
+      <span className="processing" data-state={status}>
+        {status}
+      </span>
+    </span>
   );
 }
 function Metadata({ row }: { row: Shot }) {
@@ -151,7 +192,7 @@ function Chat({
   rows: Shot[];
   index: SceneIndex;
   close: () => void;
-  select: (row: Shot) => void;
+  select: (row: Shot, trigger: HTMLButtonElement) => void;
   scanning: string[];
 }) {
   const [history, ask] = useState<string[]>(initial ? [initial] : []);
@@ -232,10 +273,13 @@ function Chat({
                 <button
                   key={s.id}
                   disabled={scanning.includes(s.id)}
-                  onClick={() => select(s)}
+                  onClick={(event) => select(s, event.currentTarget)}
                 >
                   {masked(s) ? (
-                    <HiddenPreview pending={scanning.includes(s.id)} />
+                    <HiddenPreview
+                      pending={scanning.includes(s.id)}
+                      retry={needsScan(s)}
+                    />
                   ) : (
                     <>
                       <Preview row={s} />
@@ -282,13 +326,15 @@ function Chat({
 }
 function Review({
   initial,
+  folderName,
   warning,
   close,
   findSimilar,
 }: {
   initial: Shot;
+  folderName?: string;
   warning: string;
-  close: () => void;
+  close: (deleted?: boolean) => void;
   findSimilar: (ref: Reference) => void;
 }) {
   const [row, set] = useState(initial),
@@ -443,24 +489,37 @@ function Review({
       </Dialog>
     );
   return (
-    <Dialog key="screenshot" title="Review screenshot" close={close}>
+    <Dialog key="screenshot" title="Review screenshot" close={() => close()}>
       <p role="alert">{error}</p>
       <Preview row={row} />
-      <div className="review-favorite">
-        <Favorite row={initial} />{" "}
-        {initial.favorite ? "In Favorites" : "Add to favorites"}
+      <div className="file-info">
+        <div>
+          <b>{row.name}</b>
+          <p>Added {addedLabel.format(row.uploaded)}</p>
+          <p>
+            {row.image.type.slice(6).toUpperCase()} ·{" "}
+            {Math.ceil(row.image.size / 1024)} KiB
+          </p>
+          {folderName && (
+            <p>
+              <Folder aria-hidden="true" />
+              {folderName}
+            </p>
+          )}
+        </div>
+        <Favorite row={initial} />
       </div>
       <ImageSummary
         row={{ ...row, captionV1: initial.captionV1, visual: initial.visual }}
         change={(summaryOverride) => update({ summaryOverride })}
       />
       <div className="visual-details">
-        <p>
-          <b>Detected in image</b>{" "}
+        <details>
+          <summary>Possible objects</summary>
           {initial.visual
             ? initial.visual.labels.join(", ") || "No confident matches"
             : "Awaiting analysis"}
-        </p>
+        </details>
         <button
           disabled={!!busy || !initial.visual}
           onClick={() => {
@@ -581,7 +640,7 @@ function Review({
             )
               try {
                 await library.delete(row.id);
-                close();
+                close(true);
               } catch {
                 fail("Deletion failed. Try again.");
               }
@@ -648,8 +707,25 @@ export default function Home() {
   );
   const scope = active ? similar(filtered, active) : filtered;
   const scene = useSceneSearch(scope, search(scope, q), q, index.scenes);
-  const results = scene.results;
-  if (reverse && !active && !scene.enabled) results.reverse();
+  const results =
+    active || scene.enabled
+      ? scene.results
+      : [...scene.results].sort((a, b) =>
+          reverse ? a.uploaded - b.uploaded : b.uploaded - a.uploaded,
+        );
+  const addButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement[] | null>(null);
+  useLayoutEffect(() => {
+    if (current || !returnFocus.current) return;
+    const target = returnFocus.current.find(
+      (button) => button.isConnected && !button.disabled,
+    );
+    returnFocus.current = null;
+    const fallback = chat
+      ? document.querySelector<HTMLInputElement>(".chat form input")
+      : addButton.current;
+    (target ?? fallback)?.focus();
+  }, [current, chat]);
   useEffect(() => {
     const timer = setInterval(() => clock(Date.now()), 60000);
     return () => clearInterval(timer);
@@ -663,6 +739,7 @@ export default function Home() {
     fail("");
   }
   function findSimilar(ref: Reference) {
+    returnFocus.current = null;
     go(view);
     open(undefined);
     toggle(false);
@@ -716,7 +793,19 @@ export default function Home() {
     reveal(false);
     fail("");
   }
-  function select(s: Shot) {
+  function select(s: Shot, trigger: HTMLButtonElement) {
+    // Keep neighboring controls before a live update can remove the source card.
+    const buttons = Array.from(
+      trigger
+        .closest(".cards, .matches")
+        ?.querySelectorAll<HTMLButtonElement>(".result > button") ?? [],
+    );
+    const position = buttons.indexOf(trigger);
+    returnFocus.current = [
+      trigger,
+      ...buttons.slice(position + 1),
+      ...buttons.slice(0, position).reverse(),
+    ];
     warn("");
     markViewed(s.id)
       .then((viewed) => {
@@ -856,7 +945,7 @@ export default function Home() {
       <main>
         <header>
           <h1>{folder?.name ?? (views.includes(view) ? view : "Folder")}</h1>
-          <button disabled={busy} onClick={() => show(true)}>
+          <button ref={addButton} disabled={busy} onClick={() => show(true)}>
             <Plus />
             Add screenshots
           </button>
@@ -1063,10 +1152,13 @@ export default function Home() {
               <button
                 key={s.id}
                 disabled={scanning.includes(s.id)}
-                onClick={() => select(s)}
+                onClick={(event) => select(s, event.currentTarget)}
               >
                 {masked(s) ? (
-                  <HiddenPreview pending={scanning.includes(s.id)} />
+                  <HiddenPreview
+                    pending={scanning.includes(s.id)}
+                    retry={needsScan(s)}
+                  />
                 ) : (
                   <>
                     <Preview row={s} />
@@ -1085,13 +1177,15 @@ export default function Home() {
                           ? "Reading text…"
                           : "Open for image details")}
                     </span>
-                    <span>
-                      {view === "Tasks" && s.status === "pending" && s.due
-                        ? "Due " + s.due
-                        : view === "Tasks"
-                          ? s.status
-                          : new Date(s.uploaded).toLocaleDateString()}
-                    </span>
+                    {view === "Tasks" ? (
+                      <span>
+                        {s.status === "pending" && s.due
+                          ? "Due " + s.due
+                          : s.status}
+                      </span>
+                    ) : (
+                      <CardFooter row={s} paused={index.failed} />
+                    )}
                   </>
                 )}
               </button>
@@ -1125,10 +1219,12 @@ export default function Home() {
       )}
       {current && (
         <Review
+          folderName={folders.find((f) => f.id === current.folderId)?.name}
           warning={viewWarning}
           initial={all.find((s) => s.id === current.id) ?? current}
           findSimilar={findSimilar}
-          close={() => {
+          close={(deleted) => {
+            if (deleted) returnFocus.current?.shift();
             open(undefined);
             clock(Date.now());
           }}

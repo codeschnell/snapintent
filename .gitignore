@@ -24,6 +24,9 @@ evidence/screenshots/*
 !evidence/screenshots/README.md
 !evidence/screenshots/day-07-batch.png
 !evidence/screenshots/day-07-saved.png
+!evidence/screenshots/day-09-gallery.png
+!evidence/screenshots/day-09-details.png
+!evidence/screenshots/day-09-after.png
 *backup*.json
 .DS_Store
 
