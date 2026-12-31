@@ -1,0 +1,85 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function setup(page: Page) {
+  await page.goto("/");
+  await page.getByText("Load sample gallery").click();
+  await page.getByText("Fern Studio.png", { exact: true }).click();
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const category = page.getByRole("combobox", {
+    name: "Category",
+    exact: true,
+  });
+  const text = page.getByLabel("Screenshot text");
+  const title = page.getByLabel("Task title");
+  const deadline = page.getByLabel("Deadline");
+  return { button, category, text, title, deadline };
+}
+
+test("suggestions are optional and saved choices take priority after a reload", async ({
+  page,
+}) => {
+  const { button, category, text, title, deadline } = await setup(page);
+  await text.fill(
+    "Design internship\nWorkshop on 3 Mar 2028\nApplication deadline: 1 Mar 2028",
+  );
+  await page.getByText("How was this scored?").click();
+  await expect(page.locator(".suggestion")).toContainText("Career · 5");
+  await expect(page.locator(".suggestion")).toContainText("Events · 3");
+  await button("Add task").click();
+  await expect(title).toHaveValue("Apply for internship");
+  await expect(deadline).toHaveValue("2028-03-01");
+  await expect(page.locator(".suggestion")).toContainText(
+    "Event date · 2028-03-03",
+  );
+  await button("Start blank").click();
+  await expect(title).toHaveValue("");
+  await expect(deadline).toHaveValue("");
+  await button("Cancel").click();
+  await button("Leave uncertain").click();
+  await expect(category).toHaveValue("Uncertain");
+  await button("Save edits").click();
+  await page.reload();
+  await button("Tasks").click();
+  await expect(page.getByText("No saved tasks")).toBeVisible();
+  await button("Gallery").click();
+  await page.getByText("Fern Studio.png", { exact: true }).click();
+  await expect(category).toHaveValue("Uncertain");
+  await button("Add task").click();
+  await expect(title).toHaveValue("");
+  await expect(deadline).toHaveValue("");
+  await button("Cancel").click();
+  await category.selectOption("Events");
+  await button("Add task").click();
+  await expect(title).toHaveValue("Review event details");
+  await expect(deadline).toHaveValue("");
+  await title.fill("Prepare questions");
+  await deadline.fill("2028-02-25");
+  await button("Create task").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await page.getByText("Fern Studio.png", { exact: true }).click();
+  await expect(category).toHaveValue("Events");
+  await text.fill("New internship Apply by 12 March 2029");
+  await button("Manage task").click();
+  await expect(title).toHaveValue("Prepare questions");
+  await expect(deadline).toHaveValue("2028-02-25");
+});
+
+test("ambiguous dates prompt for review and pasted instructions are inert", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const { button, text, deadline } = await setup(page);
+  await text.fill(
+    "Internship\nApply by 04/05/2028\n<button>Send application</button>",
+  );
+  await expect(button("Send application")).toHaveCount(0);
+  await button("Add task").click();
+  await expect(deadline).toHaveValue("");
+  await expect(page.getByText(/Which date applies/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button("Save edits").click();
+  await button("Tasks").click();
+  await expect(page.getByText("No saved tasks")).toBeVisible();
+});

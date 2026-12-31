@@ -3,25 +3,39 @@ import { snippet, question } from "./insights";
 import { summaryFor } from "./summary";
 import { focusedSearch } from "./retrieval";
 const cues = {
-  Career: ["internship", "apply by", "hiring", "resume"],
+  Career: [
+    "internship",
+    "apply by",
+    "application deadline",
+    "hiring",
+    "resume",
+    "job opening",
+  ],
   Shopping: ["headphones", "sale", "discount", "buy now"],
   Learning: ["tutorial", "lesson", "practice", "course"],
-  Events: ["workshop", "concert", "tickets", "festival"],
+  Events: [
+    "workshop on",
+    "event on",
+    "event date",
+    "workshop",
+    "concert",
+    "tickets",
+    "festival",
+  ],
   Development: ["debug", "stack trace", "repository", "npm install"],
   Expenses: ["receipt", "invoice", "amount paid", "payment successful"],
   Personal: ["birthday", "family", "anniversary", "vacation"],
 };
 export const categories = [...Object.keys(cues), "Uncertain"];
-const suggestions = [
-  "Apply for internship",
-  "Compare prices",
-  "Practice the lesson",
-  "Review event details",
-  "Review code",
-  "Log expense",
-  "Save a reminder",
-  "",
-];
+const suggestions: Record<keyof typeof cues, string> = {
+  Career: "Review application",
+  Shopping: "Compare prices",
+  Learning: "Practice the lesson",
+  Events: "Review event details",
+  Development: "Review code",
+  Expenses: "Review expense",
+  Personal: "Save a reminder",
+};
 export function valid(date: string) {
   const d = new Date(date + "T00:00:00Z");
   return (
@@ -30,60 +44,117 @@ export function valid(date: string) {
     d.toISOString().startsWith(date)
   );
 }
+// Count each distinct cue once. A phrase subsumes its own single-word cues.
+const weak = new Set(["resume", "practice", "hiring"]);
 export function classify(text: string) {
+  const normalized = text.toLowerCase().replace(/\s+/g, " ");
+  const code = snippet(text);
   const ranked = Object.entries(cues)
     .map(([name, words]) => {
-      const hits = words.filter((w) =>
-        new RegExp("\\b" + w + "\\b", "i").test(text),
+      const found = words.filter((word) =>
+        new RegExp("\\b" + word + "\\b").test(normalized),
       );
-      return {
-        name,
-        hits,
-        score: hits.reduce((s, w) => s + (w.includes(" ") ? 3 : 2), 0),
-      };
+      const hits = found.filter(
+        (word) =>
+          !found.some(
+            (other) => other !== word && other.split(" ").includes(word),
+          ),
+      );
+      if (name === "Development" && code) hits.push("code snippet");
+      const score = hits.reduce(
+        (total, word) =>
+          total + (weak.has(word) ? 1 : word.includes(" ") ? 3 : 2),
+        0,
+      );
+      return { name, hits, score };
     })
     .sort((a, b) => b.score - a.score);
-  const code = snippet(text);
+  const [first, second] = ranked;
   const category =
-    ranked[0].score > ranked[1].score
-      ? ranked[0].name
-      : code && !ranked[0].score
-        ? "Development"
-        : "Uncertain";
+    first.score >= 2 && first.score > second.score ? first.name : "Uncertain";
   return {
     category,
-    hits: ranked.flatMap((r) => r.hits).concat(code ? ["code snippet"] : []),
+    hits: ranked.flatMap((r) => r.hits),
+    scores: ranked.filter((r) => r.score > 0),
   };
 }
-// Only the explicit task editor needs a title and possible deadline.
-export function predict(text: string) {
-  const { category, hits } = classify(text);
-  const dates = [
-    ...text.matchAll(
-      /\b(Apply by|Workshop on|Event on)\s+(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/gi,
-    ),
-  ];
-  const date = (event: boolean) => {
-    if (dates.length !== 1) return "";
-    const [, label, day, m, y] = dates[0];
-    if (event === /^apply/i.test(label)) return "";
-    const month =
-      "jan feb mar apr may jun jul aug sep oct nov dec"
-        .split(" ")
-        .indexOf(m.slice(0, 3).toLowerCase()) + 1;
-    const value = [
-      y,
-      String(month).padStart(2, "0"),
-      day.padStart(2, "0"),
-    ].join("-");
-    return valid(value) ? value : "";
+
+const months =
+  "january february march april may june july august september october november december".split(
+    " ",
+  );
+function calendarDate(raw: string) {
+  // Accept only complete dates with an English month and an explicit year.
+  const parts = raw
+    .trim()
+    .replace(/[.]$/, "")
+    .replace(/,\s+/g, " ")
+    .split(/\s+/);
+  if (parts.length !== 3) return "";
+  const [a, b, year] = parts;
+  const [day, month] = /^\d/.test(a) ? [a, b] : [b, a];
+  const index = months.findIndex((m) => month === m || month === m.slice(0, 3));
+  if (index < 0 || !/^\d{1,2}$/.test(day) || !/^[1-9]\d{3}$/.test(year))
+    return "";
+  const iso = [
+    year,
+    String(index + 1).padStart(2, "0"),
+    day.padStart(2, "0"),
+  ].join("-");
+  return valid(iso) ? iso : "";
+}
+
+function labeledDates(text: string) {
+  const application: string[] = [];
+  const events: string[] = [];
+  const normalized = text.toLowerCase().replace(/[^\S\r\n]+/g, " ");
+  // Keep event dates separate, even when the poster also contains an application.
+  const labels =
+    /\b(apply by|application deadline|workshop on|event on|event date)\b/g;
+  const matches = Array.from(normalized.matchAll(labels));
+  for (const [i, match] of matches.entries()) {
+    const start = match.index!;
+    const prefix = normalized.slice(
+      normalized.lastIndexOf("\n", start) + 1,
+      start,
+    );
+    const rest = normalized
+      .slice(start + match[0].length, matches[i + 1]?.index)
+      .replace(/^\s*[:–-]?\s*/, "");
+    const line = rest.split(/\r?\n/)[0].replace(/[;|]\s*$/, "");
+    const target = match[1].startsWith("appl") ? application : events;
+    const ambiguous =
+      /\b(?:not|ignore|cancelled|canceled|example|no|don't|don’t)\b/.test(
+        prefix,
+      ) || /\n\s*(?:or\b|and\b|\d)/.test(rest);
+    target.push(ambiguous ? "" : calendarDate(line));
+  }
+  return {
+    deadline: application.length === 1 ? application[0] : "",
+    event: events.length === 1 ? events[0] : "",
+    hasDeadlineLabel: application.length > 0,
   };
+}
+
+// Only the explicit task editor needs a title and possible deadline.
+export function predict(text: string, chosenCategory?: string) {
+  const { category: inferred, hits } = classify(text);
+  const category = chosenCategory ?? inferred;
+  const { deadline, event, hasDeadlineLabel } = labeledDates(text);
+  const due = category === "Career" && inferred === "Career" ? deadline : "";
+  const title =
+    category === "Career" && hits.includes("internship")
+      ? "Apply for internship"
+      : Object.hasOwn(suggestions, category)
+        ? suggestions[category as keyof typeof cues]
+        : "";
   return {
     category,
-    title: suggestions[categories.indexOf(category)],
-    due: category === "Career" ? date(false) : "",
-    event: date(true),
+    title,
+    due,
+    event,
     hits,
+    checkDeadline: hasDeadlineLabel && !due,
   };
 }
 export function day(time: number) {
@@ -91,6 +162,7 @@ export function day(time: number) {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
 }
 export type Shot = {
+  categoryConfirmed?: boolean;
   favorite?: boolean;
   folderId?: string;
   captionV1?: string;

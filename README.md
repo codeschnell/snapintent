@@ -70,6 +70,12 @@ After a build, run `npm.cmd run test:e2e -- storage.spec.ts --trace off` for the
 
 ### Optional tasks and edits
 
+In a screenshot's details, expand **How was this scored?** to see the matched words and points. A tie or weak evidence produces **No clear category**. Choose a different category, use the suggestion or select **Leave uncertain**, then save. A manual choice takes priority when drafting a task.
+
+The task editor can suggest a title and an explicit application deadline. Only complete English month dates are recognized. A workshop date appears separately. For missing years, numeric dates or competing deadlines, check the original before entering a date yourself. **Start blank** clears the proposed title and date. **Cancel** discards the draft. No task is created until you choose **Create task**.
+
+See the [Day 11 examples and rule checks](evidence/daily-logs/day-11.md). After building, run `npm.cmd run test:e2e -- suggestions.spec.ts --trace off` to verify editing, rejection and saved choices.
+
 Open **Fern Studio.png** to review its text or run **Scan text locally**. **Save edits** updates the screenshot. Choose **Add task** only if you want a reminder. Check the proposed title and date before choosing **Create task**. In **Tasks**, open the image and choose **Manage task** to complete or remove the reminder. Removing a task keeps the image.
 
 ## Ask SnapIntent

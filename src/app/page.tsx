@@ -370,7 +370,11 @@ function Review({
     );
   const hints = classify(row.text);
   const attached = hasTask(row);
-  const [task, editTask] = useState<{ title: string; due: string }>();
+  const [task, editTask] = useState<{
+    title: string;
+    due: string;
+    suggestion?: ReturnType<typeof predict>;
+  }>();
   const [tags, editTags] = useState(() => initial.tags?.join(", ") ?? "");
   const edited =
     row.summaryOverride !== initial.summaryOverride ||
@@ -378,6 +382,7 @@ function Review({
     row.privacy !== initial.privacy ||
     row.language !== initial.language ||
     row.category !== initial.category ||
+    row.categoryConfirmed !== initial.categoryConfirmed ||
     tags !== (initial.tags?.join(", ") ?? "");
   function update(changes: Partial<Shot>) {
     set((old) => ({ ...old, ...changes }));
@@ -395,7 +400,10 @@ function Review({
         update({
           text,
           ocr: "Scanned",
-          ...(!row.text && needsScan(row) && row.category === "Uncertain"
+          ...(!row.text &&
+          needsScan(row) &&
+          !row.categoryConfirmed &&
+          row.category === "Uncertain"
             ? { category: classify(text).category }
             : {}),
         });
@@ -415,6 +423,7 @@ function Review({
         text: row.text,
         ocr: row.ocr,
         category: row.category,
+        categoryConfirmed: row.categoryConfirmed,
         privacy: row.privacy,
         language: row.language,
         tags: splitTags(tags),
@@ -432,8 +441,15 @@ function Review({
   }
   function openTask() {
     fail("");
-    const source = attached ? row : predict(row.text);
-    editTask({ title: source.title ?? "", due: source.due ?? "" });
+    if (attached) {
+      editTask({ title: row.title ?? "", due: row.due ?? "" });
+      return;
+    }
+    const suggestion = predict(
+      row.text,
+      row.categoryConfirmed ? row.category : undefined,
+    );
+    editTask({ title: suggestion.title, due: suggestion.due, suggestion });
   }
   function cancelTask() {
     editTask(undefined);
@@ -456,6 +472,35 @@ function Review({
         close={cancelTask}
       >
         <Preview row={row} />
+        {task.suggestion && (
+          <div className="suggestion">
+            <b>
+              {task.suggestion.title
+                ? "Suggested task"
+                : "Choose your own task"}
+            </b>
+            {task.suggestion.event && (
+              <p>
+                Event date · {task.suggestion.event}. The event date stays
+                separate from the deadline.
+              </p>
+            )}
+            {task.suggestion.checkDeadline && !task.due && (
+              <p>
+                Which date applies? Check the original and enter a deadline only
+                if you’re sure.
+              </p>
+            )}
+            {task.suggestion.due && task.due === task.suggestion.due && (
+              <p>Application deadline found in the screenshot text.</p>
+            )}
+            {task.suggestion.title && (
+              <button onClick={() => editTask({ title: "", due: "" })}>
+                Start blank
+              </button>
+            )}
+          </div>
+        )}
         <label>
           Task title
           <input
@@ -617,22 +662,61 @@ function Review({
             }}
           />
         </label>
-        <p>Matched cues · {hints.hits.join(", ") || "None"} </p>
-        <button
-          onClick={() =>
-            update({
-              category: hints.category,
-            })
-          }
-        >
-          <Sparkles />
-          Use category from text
-        </button>
+        <div className="suggestion">
+          <b>
+            {hints.category === "Uncertain"
+              ? "No clear category"
+              : "Suggested category · " + hints.category}
+          </b>
+          <p>
+            {hints.category === "Uncertain"
+              ? "The clues are weak or tied. Choose a category below or leave it uncertain."
+              : "Matched " + hints.scores[0].hits.join(", ") + "."}
+          </p>
+          {!!hints.scores.length && (
+            <details>
+              <summary>How was this scored?</summary>
+              <p>
+                Phrases and code count for 3 points, keywords for 2 and weak
+                clues for 1. A category needs at least 2 points and a clear
+                lead.
+              </p>
+              {hints.scores.map((item) => (
+                <p key={item.name}>
+                  {item.name} · {item.score} — {item.hits.join(", ")}
+                </p>
+              ))}
+            </details>
+          )}
+          {hints.category !== "Uncertain" &&
+            row.category !== hints.category && (
+              <button
+                onClick={() =>
+                  update({ category: hints.category, categoryConfirmed: true })
+                }
+              >
+                <Sparkles />
+                Use {hints.category}
+              </button>
+            )}
+          {(row.category !== "Uncertain" ||
+            (!row.categoryConfirmed && hints.category !== "Uncertain")) && (
+            <button
+              onClick={() =>
+                update({ category: "Uncertain", categoryConfirmed: true })
+              }
+            >
+              Leave uncertain
+            </button>
+          )}
+        </div>
         <label>
           Category
           <select
             value={row.category}
-            onChange={(e) => update({ category: e.target.value })}
+            onChange={(e) =>
+              update({ category: e.target.value, categoryConfirmed: true })
+            }
           >
             {categories.map((c) => (
               <option key={c}>{c}</option>

@@ -994,3 +994,25 @@ dialog .drop-area {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
+.suggestion {
+  margin: 14px 0;
+  padding: 13px 15px;
+  background: #f5f3ff;
+  color: #44328f;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.suggestion p {
+  margin: 5px 0;
+  color: #575274;
+}
+.suggestion summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.suggestion button {
+  margin: 9px 6px 0 0;
+  padding: 8px 10px;
+  color: #5136b2;
+  font-size: 13px;
+}

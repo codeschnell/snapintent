@@ -1,0 +1,32 @@
+[
+  ["Design internship\nApply by 12 March 2028", "Career", "2028-03-12", ""],
+  [
+    "Summer internship\nApplication deadline: 7 Sep 2027",
+    "Career",
+    "2027-09-07",
+    ""
+  ],
+  ["Backend internship\nApply   by: April 2, 2028", "Career", "2028-04-02", ""],
+  [
+    "Internship\nWorkshop on 3 Mar 2028\nApply by 1 Mar 2028",
+    "Career",
+    "2028-03-01",
+    "2028-03-03"
+  ],
+  ["Workshop on 22 January 2027", "Events", "", "2027-01-22"],
+  ["Hiring workshop on 4 Feb 2028", "Events", "", "2028-02-04"],
+  ["Photography workshop\nEvent date: 14 Aug 2028", "Events", "", "2028-08-14"],
+  ["Internship Apply by 04/05/2028", "Career", "", ""],
+  ["Internship Apply by 15 Jan", "Career", "", ""],
+  ["Internship Apply by 29 Feb 2027", "Career", "", ""],
+  ["Internship Apply by 2 May 2027 or 4 May 2027", "Career", "", ""],
+  ["Internship Apply by 1 Jun 2027\nApply by 2 Jun 2027", "Career", "", ""],
+  ["Resume", "Uncertain", "", ""],
+  ["Tutorial receipt", "Uncertain", "", ""],
+  ["₹999", "Uncertain", "", ""],
+  ["Buy now for ₹999", "Shopping", "", ""],
+  ["Practice lesson", "Learning", "", ""],
+  ["const item = 7;", "Development", "", ""],
+  ["Payment successful", "Expenses", "", ""],
+  ["Family vacation", "Personal", "", ""]
+]

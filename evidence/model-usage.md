@@ -12,5 +12,6 @@
 | [Day 8](daily-logs/day-08.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | Active coding session verified IndexedDB persistence, deletion and quota recovery. No verified model switch. |
 | [Day 9](daily-logs/day-09.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session updated gallery cards and details, then tested sorting, processing and focus after deletion. No verified model switch. |
 | [Day 10](daily-logs/day-10.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High effort. Active coding session tested local OCR, timing, network activity and failure recovery. No verified model switch. |
+| [Day 11](daily-logs/day-11.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Active coding session tested local suggestion rules. E2 prepared locally. Independent effort runs unavailable. |
 
 Usage metrics were unavailable. Record future picker labels before starting each comparison.
