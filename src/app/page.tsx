@@ -37,7 +37,7 @@ import {
   amountQuery,
   splitTags,
 } from "../lib/retrieval";
-import { readImage } from "../lib/scan";
+import { readImage, type ScanProgress } from "../lib/scan";
 import { summaryFor } from "../lib/summary";
 import { ImageSummary } from "./ImageSummary";
 import {
@@ -324,6 +324,29 @@ function Chat({
     </Dialog>
   );
 }
+function ScanMeter({
+  value,
+  remaining,
+}: {
+  value: ScanProgress;
+  remaining?: number;
+}) {
+  return (
+    <div className="scan-meter" role="status">
+      <span>
+        Scanning locally{remaining ? " · " + remaining + " remaining" : ""}
+      </span>
+      <span>
+        {value.label} · {value.percent}%
+      </span>
+      <progress
+        aria-label="Local text recognition"
+        value={value.percent}
+        max={100}
+      />
+    </div>
+  );
+}
 function Review({
   initial,
   folderName,
@@ -339,7 +362,12 @@ function Review({
 }) {
   const [row, set] = useState(initial),
     [error, fail] = useState(warning),
-    [busy, progress] = useState("");
+    [busy, progress] = useState<ScanProgress>(),
+    [scanNote, note] = useState(
+      needsScan(initial)
+        ? "Text scan incomplete. Retry or enter text below and save your edits."
+        : "",
+    );
   const hints = classify(row.text);
   const attached = hasTask(row);
   const [task, editTask] = useState<{ title: string; due: string }>();
@@ -355,28 +383,27 @@ function Review({
     set((old) => ({ ...old, ...changes }));
   }
   async function scan() {
-    progress("Starting…");
+    note("");
+    fail("");
     try {
       const text = await readImage(row.image, progress);
       if (!text) {
-        fail("No readable text found. You can still search by image.");
+        note("No readable text found. Enter text below or search by image.");
         return;
       }
       if (!row.text || confirm("Replace your current text with the scan?"))
         update({
           text,
           ocr: "Scanned",
-          ...(!row.text &&
-          row.ocr === "Ready to scan" &&
-          row.category === "Uncertain"
+          ...(!row.text && needsScan(row) && row.category === "Uncertain"
             ? { category: classify(text).category }
             : {}),
         });
       fail("");
     } catch {
-      fail("Scan failed. Retry or type below.");
+      note("Scan failed. Retry or enter text below and save your edits.");
     } finally {
-      progress("");
+      progress(undefined);
     }
   }
   async function save(
@@ -570,14 +597,24 @@ function Review({
         </p>
         <button onClick={scan}>
           <ScanLine />
-          {busy || "Scan text locally"}
+          {busy ? "Scanning…" : "Scan text locally"}
         </button>
+        {busy && <ScanMeter value={busy} />}
+        {scanNote && (
+          <p className="scan-note" role="status">
+            {scanNote}
+          </p>
+        )}
         <label>
           Screenshot text
           <textarea
             rows={4}
             value={row.text}
-            onChange={(e) => update({ text: e.target.value, ocr: "Edited" })}
+            placeholder="Type or correct the text in this screenshot"
+            onChange={(e) => {
+              note("");
+              update({ text: e.target.value, ocr: "Edited" });
+            }}
           />
         </label>
         <p>Matched cues · {hints.hits.join(", ") || "None"} </p>
@@ -675,7 +712,7 @@ export default function Home() {
     [upload, show] = useState(false),
     [chat, toggle] = useState(false),
     [scanning, queue] = useState<string[]>([]),
-    [scanLabel, label] = useState(""),
+    [scanProgress, setScanProgress] = useState<ScanProgress>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
@@ -837,10 +874,9 @@ export default function Home() {
     queue(batch.map((s) => s.id));
     try {
       for (const row of batch) {
-        label("Starting scan…");
         let text: string | undefined;
         try {
-          text = await readImage(row.image, label);
+          text = await readImage(row.image, setScanProgress);
         } catch {
           /* Keep the original for manual review. */
         }
@@ -870,6 +906,7 @@ export default function Home() {
       );
     } finally {
       queue([]);
+      setScanProgress(undefined);
     }
   }
   return (
@@ -979,10 +1016,8 @@ export default function Home() {
             : "Searching only in " + (folder?.name ?? view)}{" "}
           · Try “Show me birds in flight” or “Find code with HashMap”
         </p>
-        {!!scanning.length && (
-          <p role="status">
-            Scanning locally · {scanning.length} remaining · {scanLabel}
-          </p>
+        {!!scanning.length && scanProgress && (
+          <ScanMeter value={scanProgress} remaining={scanning.length} />
         )}
         <section className="tools">
           <input

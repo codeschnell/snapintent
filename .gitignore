@@ -27,6 +27,7 @@ evidence/screenshots/*
 !evidence/screenshots/day-09-gallery.png
 !evidence/screenshots/day-09-details.png
 !evidence/screenshots/day-09-after.png
+!evidence/screenshots/day-10-progress.png
 *backup*.json
 .DS_Store
 

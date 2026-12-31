@@ -52,6 +52,14 @@ Valid images remain ready when other files fail. Compress oversized files or exp
 
 See the [Day 7 upload demo](evidence/daily-logs/day-07.md) for the mixed batch and test instructions.
 
+### Read and correct screenshot text
+
+After saving, SnapIntent scans each image with the bundled English Tesseract worker. The progress bar estimates the current image's progress through loading, preparation and recognition. The remaining count includes that image. Keep the tab open until scanning finishes.
+
+Open an image and edit **Screenshot text**, then choose **Save edits**. If the scanner cannot start, the original stays covered in the gallery. Open it to enter text manually or choose **Scan text locally** to retry. A rescan asks before replacing existing text. Declining keeps your edits. Scanning alone never creates a task.
+
+Run `npm.cmd run test:e2e -- ocr.spec.ts --trace off` after building for the [Day 10 OCR examples, timings and network check](evidence/daily-logs/day-10.md).
+
 ### Local storage and recovery
 
 When you confirm Save, SnapIntent records the original files, filenames and upload time in IndexedDB through Dexie. A batch saves together. If storage fills up before the save completes, the selection stays in the dialog. Remove some files from the batch or free space and retry. Closing the dialog or refreshing discards unsaved selections. Avoid clearing this site's data if you want to keep your library.

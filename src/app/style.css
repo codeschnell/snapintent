@@ -546,6 +546,26 @@ dialog fieldset,
 .visual-progress {
   margin: 10px 0 16px;
 }
+.scan-meter,
+.scan-note {
+  border-radius: 12px;
+  background: #eeeaff;
+  color: #5136b2;
+  margin: 12px 0;
+  padding: 12px 15px;
+  font-size: 13px;
+}
+.scan-meter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scan-meter progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--violet);
+}
 .scene-status {
   display: flex;
   align-items: center;

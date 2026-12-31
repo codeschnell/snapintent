@@ -13,7 +13,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Understand | [Problem and hypothesis](../docs/01-understand/problem-statement.md) · [Day 2 interview guide](../docs/01-understand/day-02-interviews.md) · [Interim findings](../docs/01-understand/day-02-findings.md) · [Session status](daily-logs/day-02.md) |
 | Plan | [Requirements](../docs/02-plan/day-04-prd.md) · [Local drafts](../docs/02-plan/backlog.md) · [Milestones](../docs/02-plan/milestones.md) · [₹0 checklist](../docs/02-plan/zero-cost.md) · [Day 4 results](daily-logs/day-04.md) |
 | Design | [Interactive wireframes](../docs/03-design/wireframes.html) · [Data flow](../docs/03-design/data-model.md) · [Storage options](../docs/03-design/decisions/001-storage.md) · [Day 5 checks](daily-logs/day-05.md) |
-| Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) · [Day 6 static checks](daily-logs/day-06.md) · [Day 7 uploads](daily-logs/day-07.md) · [Day 8 storage](daily-logs/day-08.md) · [Day 9 gallery](daily-logs/day-09.md) |
+| Build | [Sample implementation](https://github.com/codeschnell/snapintent/commit/ff50ead) · [Day 6 static checks](daily-logs/day-06.md) · [Day 7 uploads](daily-logs/day-07.md) · [Day 8 storage](daily-logs/day-08.md) · [Day 9 gallery](daily-logs/day-09.md) · [Day 10 local OCR](daily-logs/day-10.md) |
 | Test | [Sample results and limits](../docs/05-test/sample.md) |
 | Review | Check privacy, recovery and usability. |
 | Deploy | Verify a signed-out static preview. |

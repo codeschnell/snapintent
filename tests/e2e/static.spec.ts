@@ -10,6 +10,9 @@ test("serves the exported HTML and required worker assets from loopback", async 
   for (const file of [
     "ocr/worker.min.js",
     "ocr/eng.traineddata.gz",
+    "ocr/tesseract-core-lstm.wasm.js",
+    "ocr/tesseract-core-simd-lstm.wasm.js",
+    "ocr/tesseract-core-relaxedsimd-lstm.wasm.js",
     "vision-worker.js",
     "semantic-worker.mjs",
     "caption-worker.mjs",
