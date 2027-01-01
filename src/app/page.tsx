@@ -44,6 +44,7 @@ import { ImageSummary } from "./ImageSummary";
 import {
   library,
   saveReview,
+  deleteReviewed,
   check,
   demo,
   shot,
@@ -833,7 +834,10 @@ function Review({
               )
             )
               try {
-                await library.delete(row.id);
+                if ((await deleteReviewed(original)) === "conflict")
+                  return fail(
+                    "This screenshot or task changed in another tab. Close and reopen it to review the changes before deleting.",
+                  );
                 close(true);
               } catch {
                 fail("Deletion failed. Try again.");
@@ -863,7 +867,7 @@ export default function Home() {
     [hideBatch, protect] = useState(false),
     [preview, reveal] = useState(false),
     [reverse, sort] = useState(false),
-    [current, open] = useState<Shot>(),
+    [selectedId, open] = useState<string>(),
     [viewWarning, warn] = useState(""),
     [batch, stage] = useState<Shot[]>([]),
     [skipped, rejectFiles] = useState<string[]>([]),
@@ -875,6 +879,9 @@ export default function Home() {
     [busy, wait] = useState(false);
   const [now, clock] = useState(() => Date.now());
   const all = rows ?? [];
+  // Never fall back to a cached image when another tab removes its record.
+  const current = selectedId ? all.find((s) => s.id === selectedId) : undefined;
+  if (selectedId && rows && !current) open(undefined);
   const words = useMemo(() => createSearchIndex(rows ?? []), [rows]);
 
   const picker = useRef<HTMLInputElement>(null);
@@ -1042,7 +1049,7 @@ export default function Home() {
     warn("");
     markViewed(s.id)
       .then((viewed) => {
-        if (viewed) open({ ...s, viewed });
+        if (viewed) open(s.id);
       })
       .catch((e) => {
         // A failed metadata write must not block reading or deleting the original.
@@ -1050,7 +1057,7 @@ export default function Home() {
           "Last viewed time was not saved. " +
             (quotaExceeded(e) ? fullStorage : "Check browser storage."),
         );
-        open(s);
+        open(s.id);
       });
   }
   async function importBatch() {
@@ -1504,7 +1511,7 @@ export default function Home() {
         <Review
           folderName={folders.find((f) => f.id === current.folderId)?.name}
           warning={viewWarning}
-          initial={all.find((s) => s.id === current.id) ?? current}
+          initial={current}
           findSimilar={findSimilar}
           close={(deleted) => {
             if (deleted) returnFocus.current?.shift();

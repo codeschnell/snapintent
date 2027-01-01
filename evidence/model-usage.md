@@ -19,5 +19,6 @@
 | [Day 15](daily-logs/day-15.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session added business-rule tests and checked a deliberate deadline regression. No verified model switch. |
 | [Day 16](daily-logs/day-16.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Active coding session exercised eight browser journeys and fixed a delayed OCR update. No verified model switch. |
 | [Day 17](daily-logs/day-17.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Compared application rules, prepared E3 locally and implemented theme selection. No verified switch or independent effort runs. |
+| [Day 18](daily-logs/day-18.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Reviewed the code read-only, then reproduced and fixed deletion issues. No verified model switch. |
 
 Usage metrics were unavailable. Record future picker labels before starting each comparison.

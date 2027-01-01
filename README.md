@@ -136,6 +136,10 @@ On first use, keep the tab open while the app indexes new and previously saved i
 
 ### Preview privacy
 
+See [SECURITY.md](SECURITY.md) for local storage and deletion limits. If another tab changes a saved task or screenshot while you are reviewing it, reopen the image before deleting. Deleting an image closes its open review in other tabs when the change arrives. Save any drafts first.
+
+After a build, run `npm.cmd run test:e2e -- privacy.spec.ts --trace off` to repeat the [Day 18 privacy checks](docs/06-review/day-18-privacy.md) with fictional images.
+
 While importing, select **Always hide these previews until opened** for sensitive files. Automatic mode covers unscanned images and common payment or credential cues. Adjust **Preview privacy** on an individual screenshot and save. Covered items remain searchable, and opening a result reveals the original. Closing review covers the item again.
 
 The cover reduces accidental on-screen exposure. It provides no password, access control or encryption. Anyone with the same browser profile can open a result. OCR can miss sensitive text. For testing, use fictional examples and avoid importing real passwords or banking records.

@@ -7,23 +7,34 @@ export type Folder = { id: string; name: string; normalized: string };
 export const folders: Table<Folder, string> = db.table("folders");
 export const library: Table<Shot, string> = db.table("shots");
 
-type ReviewChanges = Partial<
-  Pick<
-    Shot,
-    | "summaryOverride"
-    | "text"
-    | "ocr"
-    | "category"
-    | "categoryConfirmed"
-    | "privacy"
-    | "language"
-    | "tags"
-    | "title"
-    | "due"
-    | "status"
-    | "created"
-  >
->;
+const reviewFields = [
+  "summaryOverride",
+  "text",
+  "ocr",
+  "category",
+  "categoryConfirmed",
+  "privacy",
+  "language",
+  "tags",
+  "title",
+  "due",
+  "status",
+  "created",
+] as const;
+type ReviewField = (typeof reviewFields)[number];
+type ReviewChanges = Partial<Pick<Shot, ReviewField>>;
+
+function changed(original: Shot, latest: Shot, keys: readonly ReviewField[]) {
+  return (
+    original.uploaded !== latest.uploaded ||
+    keys.some((key) =>
+      key === "tags"
+        ? JSON.stringify(original.tags ?? []) !==
+          JSON.stringify(latest.tags ?? [])
+        : original[key] !== latest[key],
+    )
+  );
+}
 
 // Compare against the snapshot the editor opened, inside the same write
 // transaction. Background captions, favorites and view times can change freely.
@@ -31,16 +42,21 @@ export function saveReview(original: Shot, changes: ReviewChanges) {
   return db.transaction("rw", library, async () => {
     const latest = await library.get(original.id);
     if (!latest) return "removed";
-    for (const key of Object.keys(changes) as (keyof ReviewChanges)[]) {
-      const same =
-        key === "tags"
-          ? JSON.stringify(original.tags ?? []) ===
-            JSON.stringify(latest.tags ?? [])
-          : original[key] === latest[key];
-      if (!same) return "conflict";
-    }
+    if (changed(original, latest, Object.keys(changes) as ReviewField[]))
+      return "conflict";
     await library.update(original.id, changes);
     return "saved";
+  });
+}
+
+// A confirmation only covers the screenshot and task that were reviewed.
+export function deleteReviewed(original: Shot) {
+  return db.transaction("rw", library, async () => {
+    const latest = await library.get(original.id);
+    if (!latest) return "removed";
+    if (changed(original, latest, reviewFields)) return "conflict";
+    await library.delete(original.id);
+    return "deleted";
   });
 }
 
