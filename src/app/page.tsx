@@ -1088,7 +1088,10 @@ export default function Home() {
                   ? "Scanned"
                   : "No text found";
             if (text) {
-              Object.assign(saved, { text, category: classify(text).category });
+              saved.text = text;
+              // A second tab may have confirmed a category during recognition.
+              if (!saved.categoryConfirmed)
+                saved.category = classify(text).category;
             }
           });
         queue((ids) => ids.slice(1));

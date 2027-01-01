@@ -60,6 +60,8 @@ Open an image and edit **Screenshot text**, then choose **Save edits**. If the s
 
 Run `npm.cmd run test:e2e -- ocr.spec.ts --trace off` after building for the [Day 10 OCR examples, timings and network check](evidence/daily-logs/day-10.md).
 
+If you confirm a category in another tab while OCR is running, SnapIntent keeps your choice when the scan finishes. After building, run `npm.cmd run test:e2e -- journeys.spec.ts --trace off` to repeat the [eight Day 16 browser journeys](docs/05-test/day-16-browser-journeys.md), including corrections, search, task changes and recovery after a failed scan.
+
 ### Local storage and recovery
 
 When you confirm Save, SnapIntent records the original files, filenames and upload time in IndexedDB through Dexie. A batch saves together. If storage fills up before the save completes, the selection stays in the dialog. Remove some files from the batch or free space and retry. Closing the dialog or refreshing discards unsaved selections. Avoid clearing this site's data if you want to keep your library.
