@@ -16,5 +16,6 @@
 | [Day 12](daily-logs/day-12.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session tested fuzzy retrieval, filters and corrections. No verified model switch. |
 | [Day 13](daily-logs/day-13.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | Active coding session focused on task persistence and conflicting edits. No verified model switch. |
 | [Day 14](daily-logs/day-14.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session checked local calendar thresholds and the end-to-end demo. No verified model switch. |
+| [Day 15](daily-logs/day-15.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Active coding session added business-rule tests and checked a deliberate deadline regression. No verified model switch. |
 
 Usage metrics were unavailable. Record future picker labels before starting each comparison.

@@ -138,6 +138,8 @@ The cover reduces accidental on-screen exposure. It provides no password, access
 
 ## Contribute
 
+For the [Day 15 business-rule checks](docs/05-test/day-15-business-rules.md), run `node_modules/.bin/vitest.cmd run tests/unit/business-rules.test.ts` in PowerShell. Use `npm.cmd test` for all unit tests. Neither command requires a running server.
+
 Use a feature branch from main, review the diff and verify changes before pushing for review. Keep private data out of Git. See [AGENTS.md](AGENTS.md).
 
 Run `npm.cmd run verify` for lint, strict TypeScript checks, unit tests, a fresh static export and the full browser suite. For a quick check after building, run `npm.cmd run test:static`. Use `npm` in place of `npm.cmd` outside PowerShell. Browser tests use Edge on Windows or Playwright Chromium elsewhere (install with `npx playwright install chromium`).

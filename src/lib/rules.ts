@@ -126,7 +126,17 @@ function labeledDates(text: string) {
     const ambiguous =
       /\b(?:not|ignore|cancelled|canceled|example|no|don't|don’t)\b/.test(
         prefix,
-      ) || /\n\s*(?:or\b|and\b|\d)/.test(rest);
+      ) ||
+      /\n\s*(?:or\b|and\b|\d)/.test(rest) ||
+      rest
+        .split(/\r?\n/)
+        .slice(1)
+        .some((line) => {
+          const month = line.trim().match(/^([a-z]+)\s+\d{1,2}\b/)?.[1];
+          return (
+            month && months.some((m) => month === m || month === m.slice(0, 3))
+          );
+        });
     target.push(ambiguous ? "" : calendarDate(line));
   }
   return {
@@ -195,6 +205,30 @@ export function hasTask(row: Shot) {
     row.status === "completed" ||
     row.status === "dismissed"
   );
+}
+// Apply only the task fields after the user confirms a save or removal.
+export function taskChanges(
+  row: Shot,
+  draft: {
+    title: string;
+    due: string;
+    status: "pending" | "completed" | "dismissed";
+  } | null,
+  now = Date.now(),
+): Pick<Shot, "title" | "due" | "status" | "created"> {
+  if (!draft)
+    return {
+      title: undefined,
+      due: undefined,
+      status: undefined,
+      created: undefined,
+    };
+  return {
+    title: draft.title.trim(),
+    due: draft.due,
+    status: draft.status,
+    created: hasTask(row) ? (row.created ?? row.uploaded) : now,
+  };
 }
 export const gemGroups = [
   "Overdue",
@@ -314,6 +348,20 @@ export function answer(
   if (field !== "all" || isFilename(input)) {
     const lookup = index ?? createSearchIndex(shots);
     const literal = lookup(shots, input, field);
+    if (
+      !literal.length &&
+      (field === "name" || field === "all") &&
+      isFilename(input)
+    ) {
+      // Remove only an explicit request prefix. Articles can be part of the filename.
+      const filename = input
+        .trim()
+        .replace(
+          /^(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:show|find|get)(?:\s+me)?\s+/i,
+          "",
+        );
+      return filename === input.trim() ? [] : lookup(shots, filename, field);
+    }
     return literal.length || !term ? literal : lookup(shots, term, field);
   }
   if (!term && !/\b(screenshots?|images?|photos?|shots?)\b/i.test(input))

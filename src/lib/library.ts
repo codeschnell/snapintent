@@ -134,7 +134,7 @@ export async function check(image: Blob) {
       ? signature.startsWith("\x89PNG\r\n\x1a\n")
       : image.type === "image/jpeg"
         ? signature.startsWith("\xff\xd8\xff")
-        : signature.startsWith("RIFF") && signature.endsWith("WEBP"))
+        : signature.startsWith("RIFF") && signature.slice(8) === "WEBP")
   )
     throw Error(
       "File contents do not match the format. Re-export the original image.",

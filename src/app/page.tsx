@@ -63,6 +63,7 @@ import {
   categories,
   classify,
   hasTask,
+  taskChanges,
   search,
   gemFor,
   gemGroups,
@@ -525,12 +526,7 @@ function Review({
   function saveTask(status: "pending" | "completed" | "dismissed") {
     if (!task?.title.trim()) return fail("Enter a task title first.");
     if (!deadline.current?.reportValidity()) return;
-    return save({
-      title: task.title.trim(),
-      due: task.due,
-      status,
-      created: row.created ?? Date.now(),
-    });
+    return save(taskChanges(row, { ...task, status }));
   }
   if (task)
     return (
@@ -627,12 +623,7 @@ function Review({
                   "Remove this task? The screenshot will stay in your gallery.",
                 )
               )
-                save({
-                  status: undefined,
-                  title: undefined,
-                  due: undefined,
-                  created: undefined,
-                });
+                save(taskChanges(row, null));
             }}
           >
             Remove task
