@@ -1028,3 +1028,37 @@ dialog .drop-area {
 .chat-filters select {
   padding-inline: 8px;
 }
+.gem-guide {
+  max-width: 66ch;
+}
+.result-section {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #43358b;
+  font-size: 20px;
+  margin: 8px 0 -8px;
+}
+.result-section::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #dedbea;
+}
+.cards .gem-reason {
+  align-self: flex-start;
+  margin: 2px 18px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #eeeaff;
+  color: #5137a6;
+  font-weight: 600;
+}
+.cards .gem-reason[data-group="Overdue"] {
+  background: #ffe9e4;
+  color: #982b23;
+}
+.result-section[data-group="Overdue"] {
+  color: #982b23;
+}

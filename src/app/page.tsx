@@ -64,7 +64,9 @@ import {
   classify,
   hasTask,
   search,
-  reason,
+  gemFor,
+  gemGroups,
+  type GemGroup,
   predict,
   type Shot,
 } from "../lib/rules";
@@ -889,7 +891,20 @@ export default function Home() {
     reference && (!reference.id || all.some((s) => s.id === reference.id))
       ? reference
       : undefined;
-  const gems = all.filter((s) => reason(s, now));
+  const inGems = view === "Forgotten Gems";
+  const reminders = useMemo(() => {
+    const entries = new Map<string, { group: GemGroup; label: string }>();
+    for (const row of rows ?? []) {
+      const match = gemFor(row, now);
+      if (match)
+        entries.set(
+          row.id,
+          masked(row) ? { group: "Hidden screenshots", label: "" } : match,
+        );
+    }
+    return entries;
+  }, [rows, now]);
+  const groupOf = (s: Shot) => reminders.get(s.id)!.group;
   const folder = folders.find((f) => f.id === view);
   const gallery = view === "Gallery";
   const collection = gallery
@@ -898,8 +913,8 @@ export default function Home() {
       ? all.filter((s) => s.favorite)
       : view === "Tasks"
         ? all.filter(hasTask)
-        : view === "Forgotten Gems"
-          ? gems
+        : inGems
+          ? all.filter((s) => reminders.has(s.id))
           : all.filter((s) => s.folderId === view);
   const index = useVisualIndex(collection);
   const filtered = collection.filter((s) =>
@@ -914,12 +929,24 @@ export default function Home() {
     field === "all" && !isFilename(q) ? q : "",
     index.scenes,
   );
+  const grouped = inGems && !active && !scene.enabled;
   const results =
     active || scene.enabled
       ? scene.results
-      : [...scene.results].sort((a, b) =>
-          reverse ? a.uploaded - b.uploaded : b.uploaded - a.uploaded,
-        );
+      : [...scene.results].sort((a, b) => {
+          if (grouped) {
+            const priority =
+              gemGroups.indexOf(groupOf(a)) - gemGroups.indexOf(groupOf(b));
+            if (priority) return priority;
+            if (groupOf(a) === "Overdue" || groupOf(a) === "Due soon") {
+              const byDeadline = a.due!.localeCompare(b.due!);
+              if (byDeadline) return byDeadline;
+            }
+          }
+          return reverse && !grouped
+            ? a.uploaded - b.uploaded
+            : b.uploaded - a.uploaded;
+        });
   const addButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLButtonElement[] | null>(null);
   useLayoutEffect(() => {
@@ -934,10 +961,16 @@ export default function Home() {
     (target ?? fallback)?.focus();
   }, [current, chat]);
   useEffect(() => {
-    const timer = setInterval(() => clock(Date.now()), 60000);
-    return () => clearInterval(timer);
+    const refresh = () => clock(Date.now());
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   function go(i: string) {
+    clock(Date.now());
     setReference(undefined);
     change(i);
     choose("");
@@ -1143,9 +1176,9 @@ export default function Home() {
             <Gem />
             Forgotten Gems
           </button>
-          {!!gems.length && gallery && (
+          {!!reminders.size && gallery && (
             <button className="revisit" onClick={() => go("Forgotten Gems")}>
-              {gems.length} to revisit <ArrowUpRight />
+              {reminders.size} to revisit <ArrowUpRight />
             </button>
           )}
         </nav>
@@ -1158,6 +1191,12 @@ export default function Home() {
             Add screenshots
           </button>
         </header>
+        {inGems && (
+          <p className="gem-guide">
+            Deadlines within 3 days, tasks pending for 7 days and images
+            unopened for 14 days. Each image appears once.
+          </p>
+        )}
         <form
           className="ask-box"
           onSubmit={(e) => {
@@ -1254,7 +1293,7 @@ export default function Home() {
               <option value="Unknown">Other code</option>
             </select>
           )}
-          {!active && !scene.enabled && (
+          {!inGems && !active && !scene.enabled && (
             <select
               aria-label="Order"
               value={+reverse}
@@ -1346,7 +1385,7 @@ export default function Home() {
                           ? "Drop screenshots here or explore seven samples, including three bird photos."
                           : view === "Tasks"
                             ? "Open a screenshot in Gallery and choose Add task."
-                            : "Items that need attention will appear here."}
+                            : "Nothing needs attention right now. Your screenshots are still in Gallery."}
             </p>
             {gallery && !q && !filter && !active && (
               <button
@@ -1361,6 +1400,7 @@ export default function Home() {
           </section>
         ) : (
           <Results
+            section={grouped ? groupOf : undefined}
             key={JSON.stringify([
               view,
               q,
@@ -1395,8 +1435,17 @@ export default function Home() {
                   <>
                     <Preview row={s} />
                     <b>{view === "Tasks" ? s.title || s.name : s.name}</b>
-                    {view === "Forgotten Gems" ? (
-                      <span>{reason(s, now)}</span>
+                    {inGems ? (
+                      <span className="gem-reason" data-group={groupOf(s)}>
+                        {reminders.get(s.id)?.label}
+                        {(groupOf(s) === "Overdue" ||
+                          groupOf(s) === "Due soon") && (
+                          <time dateTime={s.due}>
+                            {" "}
+                            · {dateLabel.format(new Date(s.due + "T00:00:00"))}
+                          </time>
+                        )}
+                      </span>
                     ) : (
                       scene.matches.has(s.id) && (
                         <span>Matched by appearance</span>
@@ -1404,10 +1453,12 @@ export default function Home() {
                     )}
                     <Metadata row={s} />
                     <span className="excerpt">
-                      {summaryFor(s) ||
-                        (scanning.includes(s.id)
-                          ? "Reading text…"
-                          : "Open for image details")}
+                      {inGems && s.status === "pending" && s.title
+                        ? "Task · " + s.title
+                        : summaryFor(s) ||
+                          (scanning.includes(s.id)
+                            ? "Reading text…"
+                            : "Open for image details")}
                     </span>
                     {view === "Tasks" ? (
                       <span>

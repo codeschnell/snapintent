@@ -196,20 +196,41 @@ export function hasTask(row: Shot) {
     row.status === "dismissed"
   );
 }
-export function reason(s: Shot, now: number) {
-  if (s.status === "completed" || s.status === "dismissed") return "";
+export const gemGroups = [
+  "Overdue",
+  "Due soon",
+  "Still pending",
+  "Worth another look",
+  "Hidden screenshots",
+] as const;
+export type GemGroup = (typeof gemGroups)[number];
+
+// Return just the highest priority match. Calendar days are independent of
+// elapsed hours, including when the local clock changes for daylight saving.
+export function gemFor(
+  s: Shot,
+  now: number,
+): { group: GemGroup; label: string } | undefined {
+  if (s.status === "completed" || s.status === "dismissed") return;
+  const today = day(now);
   if (s.status === "pending") {
-    if (s.due) {
-      const n = Date.parse(s.due) / 86400000 - day(now);
-      if (n < 0) return "Overdue";
-      if (n <= 3) return n ? "Due in " + n + "d" : "Due today";
+    if (s.due && valid(s.due)) {
+      const n = Date.parse(s.due) / 86400000 - today;
+      if (n < 0) return { group: "Overdue", label: "Overdue" };
+      if (n <= 3)
+        return {
+          group: "Due soon",
+          label: n ? "Due in " + n + "d" : "Due today",
+        };
     }
-    if (day(now) - day(s.created ?? s.uploaded) >= 7)
-      return "Pending for 7+ days";
+    if (today - day(s.created ?? s.uploaded) >= 7)
+      return { group: "Still pending", label: "Pending for 7+ days" };
   }
-  return day(now) - day(s.viewed ?? s.uploaded) >= 14
-    ? "Unopened for 14+ days"
-    : "";
+  if (today - day(s.viewed ?? s.uploaded) >= 14)
+    return { group: "Worth another look", label: "Unopened for 14+ days" };
+}
+export function reason(s: Shot, now: number) {
+  return gemFor(s, now)?.label ?? "";
 }
 export const searchFields = {
   all: "All fields",

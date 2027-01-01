@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { FolderInput, Heart, X } from "lucide-react";
 import {
   library,
@@ -139,12 +139,14 @@ export function Favorite({ row }: { row: Shot }) {
 }
 
 export function Results({
+  section,
   rows,
   folders,
   children,
   chat = false,
   extra,
 }: {
+  section?: (s: Shot) => string;
   rows: Shot[];
   folders: Folder[];
   children: (s: Shot) => ReactNode;
@@ -191,27 +193,34 @@ export function Results({
       </div>
       {notice && <p role="status">{notice}</p>}
       <div className={chat ? "matches" : "cards"}>
-        {rows.map((s) => (
-          <div className="result" key={s.id}>
-            <input
-              className="pick"
-              type="checkbox"
-              aria-label={
-                "Select " + (masked(s) ? "hidden screenshot" : s.name)
-              }
-              checked={checked.has(s.id)}
-              onChange={(e) => {
-                report("");
-                set(
-                  e.target.checked
-                    ? [...ids, s.id]
-                    : ids.filter((id) => id !== s.id),
-                );
-              }}
-            />
-            {children(s)}
-            <Favorite row={s} />
-          </div>
+        {rows.map((s, i) => (
+          <Fragment key={s.id}>
+            {section && (!i || section(rows[i - 1]) !== section(s)) && (
+              <h2 className="result-section" data-group={section(s)}>
+                {section(s)}
+              </h2>
+            )}
+            <div className="result">
+              <input
+                className="pick"
+                type="checkbox"
+                aria-label={
+                  "Select " + (masked(s) ? "hidden screenshot" : s.name)
+                }
+                checked={checked.has(s.id)}
+                onChange={(e) => {
+                  report("");
+                  set(
+                    e.target.checked
+                      ? [...ids, s.id]
+                      : ids.filter((id) => id !== s.id),
+                  );
+                }}
+              />
+              {children(s)}
+              <Favorite row={s} />
+            </div>
+          </Fragment>
         ))}
       </div>
       {moving && (

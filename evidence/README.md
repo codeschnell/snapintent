@@ -17,6 +17,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Build · Suggestions | [Day 11 rule checks](daily-logs/day-11.md) · [E2 preparation](experiments/e2-classification.md) |
 | Build · Search | [Day 12 walkthrough and timed retrieval](daily-logs/day-12.md) |
 | Build · Optional tasks | [Day 13 task safety and persistence](daily-logs/day-13.md) |
+| Build · Forgotten Gems | [Day 14 dashboard checks](daily-logs/day-14.md) · [MVP feature freeze and demo](../docs/04-build/day-14-mvp.md) |
 | Test | [Sample results and limits](../docs/05-test/sample.md) |
 | Review | Check privacy, recovery and usability. |
 | Deploy | Verify a signed-out static preview. |

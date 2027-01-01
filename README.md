@@ -86,6 +86,14 @@ Screenshot edits and task changes save together. If another tab changed the same
 
 After building, run `npm.cmd run test:e2e -- task-safety.spec.ts --trace off` for [Day 13 task checks](evidence/daily-logs/day-13.md).
 
+## Forgotten Gems
+
+Open **Forgotten Gems** or select **to revisit** in Gallery. The dashboard groups each screenshot once by its most urgent reason. Overdue tasks appear first, followed by deadlines from today through three days ahead. Next come tasks pending for at least seven days and images unopened for at least fourteen days. Dates follow your local calendar. Hidden previews stay together in a separate section with no task text or deadline.
+
+Opening an image resets its unopened count. A pending task can still bring it back. Completing or dismissing a task removes the item from Forgotten Gems and keeps the original in Gallery. You can search inside Forgotten Gems just like a folder.
+
+See the [Day 14 feature freeze and demo](docs/04-build/day-14-mvp.md) and [verification notes](evidence/daily-logs/day-14.md). After building, run `npm.cmd run test:e2e -- gems.spec.ts --trace off` for the calendar checks and upload-to-completion walkthrough.
+
 ## Ask SnapIntent
 
 After saving an upload, keep the tab open while the browser scans each image. Text summaries use readable details such as payment amounts, deadlines and code operations. For older unscanned screenshots, open the image, scan it and save edits.
