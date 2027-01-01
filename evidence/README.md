@@ -22,6 +22,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Test · User journeys | [Eight browser journeys and regression](../docs/05-test/day-16-browser-journeys.md) · [Day 16 verification](daily-logs/day-16.md) |
 | Test · Classification | [Day 17 results](../evaluations/results/day-17.md) · [Theme and verification](daily-logs/day-17.md) · [E3 setup](experiments/e3-debugging.md) |
 | Review | [Day 18 privacy and correctness](../docs/06-review/day-18-privacy.md) · [Verification log](daily-logs/day-18.md) · [Security limits](../SECURITY.md) |
+| Review · Usability | [Day 19 facilitator guide](../docs/06-review/day-19-user-testing.md) · [Local scorecard](../docs/06-review/day-19-scorecard.html) · [Participant testing deferred](daily-logs/day-19.md) |
 | Deploy | Verify a signed-out static preview. |
 | Automate | Record repeatable checks on a pull request. |
 

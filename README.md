@@ -144,6 +144,12 @@ While importing, select **Always hide these previews until opened** for sensitiv
 
 The cover reduces accidental on-screen exposure. It provides no password, access control or encryption. Anyone with the same browser profile can open a result. OCR can miss sensitive text. For testing, use fictional examples and avoid importing real passwords or banking records.
 
+## Day 19 usability sessions
+
+After a build, run `node scripts/day-19.mjs` from the project folder for each tester. The launcher prepares fictional files, serves only the static export on a temporary loopback port and opens a disposable browser. Wait for **READY**. Follow the [facilitator guide](docs/06-review/day-19-user-testing.md). Open the [scorecard](docs/06-review/day-19-scorecard.html) locally in a separate browser outside the temporary profile. Copy the anonymous report before closing it.
+
+Use `node scripts/day-19.mjs --prepare` for just the fictional files or `node scripts/day-19.mjs --check` for a headless rehearsal, including scorecard calculations. The rehearsal records no participant data. See the [Day 19 log](evidence/daily-logs/day-19.md) for testing status.
+
 ## Contribute
 
 After building, run `npm.cmd run evaluate` to repeat the [Day 17 classification benchmark](evaluations/results/day-17.md) in isolation. It uses the 40 synthetic Day 3 images. Weighted rules classified 37/40 correctly and suggested an acceptable action or abstention on 32/40. Both approaches extracted just 1/4 explicit deadlines. Check dates against the original before confirming a task.
