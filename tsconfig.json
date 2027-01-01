@@ -23,6 +23,8 @@
     "src/**/*.tsx",
     "src/**/*.ts",
     "tests/**/*.ts",
+    "evaluations/scripts/day-17.spec.ts",
+    "playwright.evaluation.config.ts",
     "next-env.d.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

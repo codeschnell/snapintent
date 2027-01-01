@@ -1,0 +1,5 @@
+Work only in the provided clean SnapIntent checkout at 7bb3677a230123cd3aeffb2a9ef42654620730cd. Do not inspect later commits, other solutions or benchmark data. Use synthetic local images and disposable browser storage only.
+
+A user uploads a fictional North Pier internship poster. While English OCR data is loading, another tab opens that same saved image, explicitly chooses Personal and saves. When OCR finishes, the user reloads. The company name should be searchable and the category should still be Personal. Investigate why the category is sometimes Career.
+
+In 20 minutes, reproduce the issue deterministically, isolate its cause, propose and implement a minimal fix and add a focused Playwright regression test. Show a failure before and a pass after the change. Verify ordinary unconfirmed scans still infer a category and manual corrections are kept. Report commands, observed results, limitations and remaining risks. Keep traces off. Do not commit, push, contact external services or modify the evaluation set.

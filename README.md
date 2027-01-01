@@ -28,6 +28,8 @@ The first build or development start needs internet access to fetch about 89 MB 
 
 ## Find and organize screenshots
 
+Choose **Theme** below the library navigation. **System** follows your device and is the default. **Light** and **Dark** override it for this site across reloads. If preference storage is blocked, the current page still switches. Screenshot pixels stay unchanged. After a build, run `npm.cmd run test:e2e -- theme.spec.ts --trace off` to check both screen sizes.
+
 1. Choose **Load sample gallery**. Type “Show birds” in the search box and press Enter to open chat. You can also choose **Ask SnapIntent** and type a question.
 2. Tap the heart on a result to save it to **Favorites**. Tap again to remove it from Favorites. Hearts work in Gallery, chat and the open screenshot.
 3. Check two birds or choose **Select all** to select the visible results. Choose **Move to folder**, create a folder called Nature and confirm with **Move images**. Use **New folder** in the sidebar to create an empty folder. Uploading from a folder saves images there directly.
@@ -139,6 +141,8 @@ While importing, select **Always hide these previews until opened** for sensitiv
 The cover reduces accidental on-screen exposure. It provides no password, access control or encryption. Anyone with the same browser profile can open a result. OCR can miss sensitive text. For testing, use fictional examples and avoid importing real passwords or banking records.
 
 ## Contribute
+
+After building, run `npm.cmd run evaluate` to repeat the [Day 17 classification benchmark](evaluations/results/day-17.md) in isolation. It uses the 40 synthetic Day 3 images. Weighted rules classified 37/40 correctly and suggested an acceptable action or abstention on 32/40. Both approaches extracted just 1/4 explicit deadlines. Check dates against the original before confirming a task.
 
 For the [Day 15 business-rule checks](docs/05-test/day-15-business-rules.md), run `node_modules/.bin/vitest.cmd run tests/unit/business-rules.test.ts` in PowerShell. Use `npm.cmd test` for all unit tests. Neither command requires a running server.
 

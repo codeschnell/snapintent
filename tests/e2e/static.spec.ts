@@ -43,7 +43,6 @@ for (const width of [1280, 375]) {
         "New folder",
         "Tasks",
         "Forgotten Gems",
-        "Add screenshots",
       ]) {
         await key("Tab");
         await expect(button(label)).toBeFocused();
@@ -55,6 +54,10 @@ for (const width of [1280, 375]) {
           ).toBeVisible();
         }
       }
+      await key("Tab");
+      await expect(page.getByLabel("Theme")).toBeFocused();
+      await key("Tab");
+      await expect(button("Add screenshots")).toBeFocused();
       await key("Tab");
       await expect(page.getByRole("searchbox")).toBeFocused();
       await key("Tab");

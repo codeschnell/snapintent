@@ -20,6 +20,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Build · Forgotten Gems | [Day 14 dashboard checks](daily-logs/day-14.md) · [MVP feature freeze and demo](../docs/04-build/day-14-mvp.md) |
 | Test | [Sample results and limits](../docs/05-test/sample.md) · [Day 15 business-rule report](../docs/05-test/day-15-business-rules.md) · [Day 15 verification](daily-logs/day-15.md) |
 | Test · User journeys | [Eight browser journeys and regression](../docs/05-test/day-16-browser-journeys.md) · [Day 16 verification](daily-logs/day-16.md) |
+| Test · Classification | [Day 17 results](../evaluations/results/day-17.md) · [Theme and verification](daily-logs/day-17.md) · [E3 setup](experiments/e3-debugging.md) |
 | Review | Check privacy, recovery and usability. |
 | Deploy | Verify a signed-out static preview. |
 | Automate | Record repeatable checks on a pull request. |

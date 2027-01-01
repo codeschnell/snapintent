@@ -22,6 +22,7 @@ import {
   ScanSearch as ImageSearch,
 } from "lucide-react";
 import { Dialog } from "./Dialog";
+import { ThemePicker } from "./ThemePicker";
 import { Favorite, FolderDialog, Results } from "./Organization";
 import {
   folders as folderTable,
@@ -1176,6 +1177,7 @@ export default function Home() {
             </button>
           )}
         </nav>
+        <ThemePicker />
       </aside>
       <main>
         <header>

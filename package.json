@@ -9,7 +9,8 @@
     "start": "http-server out -a 127.0.0.1 -p 3000 -c-1",
     "test": "vitest run tests/unit",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests evaluations/scripts/day-17.spec.ts playwright.evaluation.config.ts",
+    "evaluate": "playwright test --config playwright.evaluation.config.ts",
     "test:e2e": "playwright test",
     "test:static": "playwright test static.spec.ts --trace off",
     "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e -- --trace off"

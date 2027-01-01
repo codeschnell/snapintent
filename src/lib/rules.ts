@@ -2,7 +2,7 @@ import Fuse from "fuse.js";
 import { snippet, question } from "./insights";
 import { summaryFor } from "./summary";
 import { focusedSearch } from "./retrieval";
-const cues = {
+export const cues = {
   Career: [
     "internship",
     "apply by",
@@ -104,7 +104,7 @@ function calendarDate(raw: string) {
   return valid(iso) ? iso : "";
 }
 
-function labeledDates(text: string) {
+export function labeledDates(text: string) {
   const application: string[] = [];
   const events: string[] = [];
   const normalized = text.toLowerCase().replace(/[^\S\r\n]+/g, " ");
@@ -146,7 +146,7 @@ function labeledDates(text: string) {
   };
 }
 
-function actionTitle(category: string, hits: string[]): string {
+export function actionTitle(category: string, hits: string[]): string {
   return category === "Career" && hits.includes("internship")
     ? "Apply for internship"
     : Object.hasOwn(suggestions, category)
