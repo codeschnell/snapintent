@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { qualityReport } from "./quality";
 import { execFileSync } from "node:child_process";
 import { cues, actionTitle, labeledDates, predict } from "../../src/lib/rules";
 import type { Shot } from "../../src/lib/rules";
@@ -159,5 +160,12 @@ test("frozen Day 3 images, shared local OCR, labels opened after prediction", as
     flag: "wx",
   });
   console.log(path, JSON.stringify(metrics));
+  const report = qualityReport(summary);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, report.markdown);
+  if (!report.deadlineTargetMet)
+    console.warn("Release hold: deadline accuracy below 90% on the frozen benchmark.");
   expect(external).toBe(0);
+  expect(rows.filter((r) => r.ocr !== "Scanned").map((r) => r.name)).toEqual([]);
+  expect(report.failures).toEqual([]);
 });

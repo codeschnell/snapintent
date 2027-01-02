@@ -34,4 +34,4 @@ $env:SNAPINTENT_PAGES_URL = "https://snapintent.pages.dev"
 try { npm.cmd run test:pages } finally { Remove-Item Env:SNAPINTENT_PAGES_URL }
 ```
 
-The two checks use fresh, signed-out contexts. One opens a sample, reloads without cache and searches. The other scans fictional posters at two sizes, checks English OCR and saved edits, and rejects unexpected network requests. Record the verified URL in README and the result in the [Day 20 log](../../evidence/daily-logs/day-20.md). Keep account details and raw logs private.
+Each check runs on desktop and in phone emulation using fresh, signed-out contexts. One opens a sample, reloads without cache and searches. The other scans fictional posters at two sizes, checks English OCR and saved edits, and rejects unexpected network requests. Use the exact deployment URL for a release candidate. The production address can track a different branch. Keep account details and raw logs private.

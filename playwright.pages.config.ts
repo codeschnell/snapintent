@@ -11,6 +11,18 @@ export default defineConfig({
   testMatch: ["**/pages.spec.ts", "**/ocr.spec.ts"],
   grep: /signed-out static preview|English OCR reads two sizes/,
   workers: 1,
+  projects: [
+    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+    {
+      name: "phone-emulation",
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
+      },
+    },
+  ],
   use: { ...local.use, baseURL: origin || local.use?.baseURL, trace: "off" },
   webServer: origin ? undefined : local.webServer,
 });

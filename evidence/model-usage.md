@@ -23,5 +23,6 @@
 | [Day 19](daily-logs/day-19.md) | GPT-6.1 Terra · default | Picker labels unavailable | PDF recommends Medium. Prepared and rehearsed five-person usability materials. No verified model switch. Human findings pending. |
 | [Day 20](daily-logs/day-20.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Static release checks and Cloudflare Pages Free preparation. No verified model switch. |
 | [Day 21](daily-logs/day-21.md) | GPT-6.2 Sol · Medium | Picker labels unavailable | Connected repository checks to GitHub Actions. No verified model switch. |
+| [Day 22](daily-logs/day-22.md) | GPT-6.3 Astra · Medium | Picker labels unavailable | PDF recommends High. Verified local evaluation and hosted smoke tests. No verified model switch. |
 
 Usage metrics were unavailable. Record future picker labels before starting each comparison.
