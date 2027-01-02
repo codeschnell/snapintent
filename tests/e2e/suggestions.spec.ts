@@ -39,7 +39,9 @@ test("suggestions are optional and saved choices take priority after a reload", 
   await button("Leave uncertain").click();
   await expect(category).toHaveValue("Uncertain");
   await button("Save edits").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
+  await expect(page.locator(".cards button")).toHaveCount(7);
   await button("Tasks").click();
   await expect(page.getByText("No saved tasks")).toBeVisible();
   await button("Gallery").click();

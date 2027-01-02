@@ -111,7 +111,9 @@ test("tasks are optional and can be cancelled or removed without losing the scre
   await expect(p.getByLabel("Task title")).toHaveValue("Apply for internship");
   await p.getByLabel("Task title").fill("Send portfolio");
   await button("Create task").click();
+  await expect(p.getByRole("dialog")).toHaveCount(0);
   await p.reload();
+  await expect(p.locator(".cards button")).toHaveCount(7);
   await button("Tasks").click();
   await expect(p.locator(".cards button")).toHaveCount(1);
   await p.getByText("Send portfolio").click();
