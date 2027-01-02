@@ -167,3 +167,20 @@ Use a feature branch from main, review the diff and verify changes before pushin
 Run `npm.cmd run verify` for lint, strict TypeScript checks, unit tests, a fresh static export and the full browser suite. For a quick check after building, run `npm.cmd run test:static`. Use `npm` in place of `npm.cmd` outside PowerShell. Browser tests use Edge on Windows or Playwright Chromium elsewhere (install with `npx playwright install chromium`).
 
 Tests serve this checkout’s `out/` on a dedicated loopback port, 3176. Keep it free. The normal app stays on 3000. See [Day 6 verification](docs/05-test/static-export.md) for clean setup and keyboard checks.
+
+### Continuous integration
+
+[Verify SnapIntent](.github/workflows/verify.yml) runs on pushes and pull requests in the public repository. Open the commit or PR checks and select **verify** to see the first failed step. This workflow checks the build independently of Cloudflare. A failed check does not automatically stop a Pages deployment.
+
+To reproduce the release check on Windows, stop the development server and run these commands in order from a clean checkout with Node 24 and Edge. Stop at the first failure.
+
+```powershell
+npm.cmd ci --no-audit --no-fund
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build:pages
+npm.cmd run test:e2e -- --trace off
+```
+
+On Ubuntu the workflow installs Chromium with `npx --no-install playwright install --with-deps chromium` after dependency installation. The Pages build filters the exported samples before checking paths and sizes. See the [Day 21 log](evidence/daily-logs/day-21.md) for the failure example and verification results.
