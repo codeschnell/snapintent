@@ -18,4 +18,6 @@ On Windows, running `node scripts/check-pages.mjs` after the normal static build
 
 Windows `npm.cmd run verify` passed lint, strict TypeScript, 153 unit tests, the static build and 59 Edge tests. After the rejection above, `node scripts/check-pages.mjs --filter-samples` and a second check without filtering both passed with 83 files and a maximum size of 22,000,000 bytes. Local YAML assertions checked both triggers, action pins, read permissions, runner and required commands.
 
-See the [local commands](../../README.md#continuous-integration) and [workflow history](https://github.com/codeschnell/snapintent/actions/workflows/verify.yml). Review both event types before merging. Time was not tracked.
+The first [push](https://github.com/codeschnell/snapintent/actions/runs/53254793731) and [pull request](https://github.com/codeschnell/snapintent/actions/runs/53254809192) runs failed the release check on Ubuntu. Next emitted `_not-found/__next._not-found.__PAGE__.txt` where Windows emitted `_not-found/__next._not-found/__PAGE__.txt`. Both paths now consume the same required entry. A regression test accepts either format and rejects a missing segment, both variants together and an extra sample. Local lint, type checks, the Windows export and 154 unit tests passed after this fix.
+
+See [draft PR #1](https://github.com/codeschnell/snapintent/pull/1/checks) for current results, the [local commands](../../README.md#continuous-integration) and the [workflow history](https://github.com/codeschnell/snapintent/actions/workflows/verify.yml). Time was not tracked.

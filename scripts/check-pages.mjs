@@ -29,7 +29,12 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
   const file = join(entry.parentPath, entry.name);
   const name = relative(root, file).split(sep).join("/");
   if (entry.isDirectory()) continue;
-  if (!entry.isFile() || !(required.delete(name) || generated.test(name)))
+  // Next exports this one 404 route segment with a dot on Linux and a
+  // directory on Windows. Consume the same manifest entry exactly once.
+  const manifestName = name === "_not-found/__next._not-found.__PAGE__.txt"
+    ? "_not-found/__next._not-found/__PAGE__.txt"
+    : name;
+  if (!entry.isFile() || !(required.delete(manifestName) || generated.test(name)))
     throw Error("Unexpected export entry: " + name);
   assets.add(name);
   const { size } = lstatSync(file);
