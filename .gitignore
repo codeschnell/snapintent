@@ -3,6 +3,10 @@ node_modules/
 out/
 public/ocr/
 public/vision/
+public/samples/*
+!public/samples/egret.webp
+!public/samples/hummingbird.webp
+!public/samples/kingfisher.webp
 public/models/tinyclip/
 public/models/florence/
 *.tsbuildinfo
