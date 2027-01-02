@@ -13,3 +13,15 @@ The user authorized publishing the quality checks, merging on passing checks and
 - [ ] Tag v1.0.0 only from a reviewed and tested main revision meeting the release criteria.
 
 The [workflow history](https://github.com/codeschnell/snapintent/actions/workflows/verify.yml) records each push and PR. A passing regression run can still leave the release on hold.
+
+## Regional deadline follow-up
+
+Started at `ca16bab` on `feature/regional-deadlines`. The user requested regional date handling, explicit confirmation for missing years and a ₹0 budget. Browser language and regional formatting order the choices locally. No geolocation, remote service or new dependency is required. Event dates remain separate from task deadlines.
+
+The revised parser accepts explicit application, submission, registration and payment labels even when classification is uncertain. Independent synthetic tests cover invalid dates, negation, conflicting alternatives, numeric formats and yearless dates. No frozen inputs or labels changed.
+
+An initial browser test exposed a mismatch between the host date format and an emulated US browser. Passing the browser language explicitly fixed it. The test now checks both orders and the user's ability to pick the second option. Keyboard and persistence tests cover the year prompt, invalid leap days and skipping the date for a covered invoice.
+
+The first local regression run improved production deadline recall from 1/4 to 4/4. Event dates improved from 3/4 to 4/4. Neither method invented a date. These are regression results on four positive examples per date type. They do not establish accuracy on personal screenshots. The evaluation now fails if production deadline accuracy drops below the proposed 90% target.
+
+Final local verification passed lint, strict typing, 183 unit tests, a fresh static build, 63 browser tests and the filtered export check. The repeat benchmark confirmed 4/4 production deadlines, 3/4 keyword deadlines, 4/4 event dates for both methods and zero off-origin HTTP attempts. Production category and action counts stayed at 37/40 and 32/40. A physical phone check remains open.
