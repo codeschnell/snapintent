@@ -25,5 +25,6 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Review · Usability | [Day 19 facilitator guide](../docs/06-review/day-19-user-testing.md) · [Local scorecard](../docs/06-review/day-19-scorecard.html) · [Participant testing deferred](daily-logs/day-19.md) |
 | Deploy | [Day 20 free preview guide](../docs/07-deploy/day-20-pages.md) · [Release checks and hosting status](daily-logs/day-20.md) |
 | Automate | [Day 21 checks](../.github/workflows/verify.yml) · [Verification and failure example](daily-logs/day-21.md) |
+| Automate | [Day 22 release evaluation](../evaluations/results/day-22.md) · [Release status](daily-logs/day-22.md) |
 
 The stage labels are provisional pending the workshop rubric.

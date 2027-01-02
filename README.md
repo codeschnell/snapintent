@@ -158,6 +158,8 @@ Use `node scripts/day-19.mjs --prepare` for just the fictional files or `node sc
 
 ## Contribute
 
+The [Day 22 release report](evaluations/results/day-22.md) explains why the release is on hold. The workflow checks the frozen benchmark on every push and PR. A green regression check alone does not certify the 90% deadline target. Run `npm.cmd run test:pages` after the filtered build for desktop and touch-phone emulation. See the [preview guide](docs/07-deploy/day-20-pages.md) for testing a hosted origin.
+
 After building, run `npm.cmd run evaluate` to repeat the [Day 17 classification benchmark](evaluations/results/day-17.md) in isolation. It uses the 40 synthetic Day 3 images. Weighted rules classified 37/40 correctly and suggested an acceptable action or abstention on 32/40. Both approaches extracted just 1/4 explicit deadlines. Check dates against the original before confirming a task.
 
 For the [Day 15 business-rule checks](docs/05-test/day-15-business-rules.md), run `node_modules/.bin/vitest.cmd run tests/unit/business-rules.test.ts` in PowerShell. Use `npm.cmd test` for all unit tests. Neither command requires a running server.
@@ -181,6 +183,7 @@ npm.cmd run typecheck
 npm.cmd test
 npm.cmd run build:pages
 npm.cmd run test:e2e -- --trace off
+npm.cmd run evaluate
 ```
 
 On Ubuntu the workflow installs Chromium with `npx --no-install playwright install --with-deps chromium` after dependency installation. The Pages build filters the exported samples before checking paths and sizes. See the [Day 21 log](evidence/daily-logs/day-21.md) for the failure example and verification results.

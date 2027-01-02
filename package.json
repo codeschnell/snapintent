@@ -11,7 +11,7 @@
     "start": "http-server out -a 127.0.0.1 -p 3000 -c-1",
     "test": "vitest run tests/unit",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests evaluations/scripts/day-17.spec.ts playwright.evaluation.config.ts",
+    "lint": "eslint src tests evaluations/scripts/*.ts playwright.evaluation.config.ts playwright.pages.config.ts",
     "evaluate": "playwright test --config playwright.evaluation.config.ts",
     "test:e2e": "playwright test",
     "test:static": "playwright test static.spec.ts --trace off",
