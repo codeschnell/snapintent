@@ -8,6 +8,12 @@ Find screenshots by the details you remember, from a company name to a piece of 
 
 The [problem statement](docs/01-understand/problem-statement.md) describes how to test this idea. Follow the [evidence log](evidence/README.md) for observed results and open questions.
 
+## Free static preview
+
+[Open SnapIntent](https://snapintent.pages.dev/) and select **Load sample gallery**. No login is needed. Your localhost library stays separate from the public site's browser storage.
+
+The [Day 20 deployment guide](docs/07-deploy/day-20-pages.md) covers Cloudflare Pages Free and the local fallback. Run `npm.cmd run build:pages` to build and check the export, then `npm.cmd run test:pages` to test the sample gallery, hard refresh, search and English OCR.
+
 ## Run locally
 
 For a design walkthrough, open the [Day 5 wireframes](docs/03-design/wireframes.html) directly in your browser. The [preview](docs/03-design/preview.png) shows the optional task form. Run `node scripts/day-05.mjs` with the local app on port 3000 to verify both the design and app storage behavior.

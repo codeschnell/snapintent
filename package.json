@@ -6,6 +6,8 @@
     "assets": "node scripts/assets.mjs",
     "dev": "npm run assets && next dev --webpack -H 127.0.0.1",
     "build": "npm run assets && next build --webpack",
+    "build:pages": "npm run build && node scripts/check-pages.mjs --filter-samples",
+    "test:pages": "node scripts/check-pages.mjs && playwright test --config playwright.pages.config.ts --trace off",
     "start": "http-server out -a 127.0.0.1 -p 3000 -c-1",
     "test": "vitest run tests/unit",
     "typecheck": "tsc --noEmit",

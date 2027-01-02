@@ -37,15 +37,21 @@ test("English OCR reads two sizes using only local assets and keeps corrections"
     const url = new URL(request.url());
     if (!/^https?:$/.test(url.protocol)) return;
     requests.push(url.pathname);
+    // Cloudflare's Linux build can hash the same bundles differently.
+    const hostedBundle =
+      url.hostname.endsWith(".pages.dev") &&
+      /^\/_next\/static\/(?:chunks\/[\w./-]+\.js|css\/[\da-f]+\.css)$/.test(
+        url.pathname,
+      );
     if (
       url.origin !== baseURL ||
       request.method() !== "GET" ||
       request.postDataBuffer() !== null ||
       url.search ||
-      !statSync(
+      (!hostedBundle && !statSync(
         join("out", url.pathname === "/" ? "index.html" : url.pathname),
         { throwIfNoEntry: false },
-      )?.isFile()
+      )?.isFile())
     )
       unexpected.push(request.method() + " " + url.origin + url.pathname);
   });

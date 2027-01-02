@@ -23,7 +23,7 @@ Day 3 includes the [gallery comparison](../docs/01-understand/day-03-comparison.
 | Test · Classification | [Day 17 results](../evaluations/results/day-17.md) · [Theme and verification](daily-logs/day-17.md) · [E3 setup](experiments/e3-debugging.md) |
 | Review | [Day 18 privacy and correctness](../docs/06-review/day-18-privacy.md) · [Verification log](daily-logs/day-18.md) · [Security limits](../SECURITY.md) |
 | Review · Usability | [Day 19 facilitator guide](../docs/06-review/day-19-user-testing.md) · [Local scorecard](../docs/06-review/day-19-scorecard.html) · [Participant testing deferred](daily-logs/day-19.md) |
-| Deploy | Verify a signed-out static preview. |
+| Deploy | [Day 20 free preview guide](../docs/07-deploy/day-20-pages.md) · [Release checks and hosting status](daily-logs/day-20.md) |
 | Automate | Record repeatable checks on a pull request. |
 
 The stage labels are provisional pending the workshop rubric.
