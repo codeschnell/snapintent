@@ -163,9 +163,8 @@ test("frozen Day 3 images, shared local OCR, labels opened after prediction", as
   const report = qualityReport(summary);
   if (process.env.GITHUB_STEP_SUMMARY)
     await appendFile(process.env.GITHUB_STEP_SUMMARY, report.markdown);
-  if (!report.deadlineTargetMet)
-    console.warn("Release hold: deadline accuracy below 90% on the frozen benchmark.");
   expect(external).toBe(0);
   expect(rows.filter((r) => r.ocr !== "Scanned").map((r) => r.name)).toEqual([]);
   expect(report.failures).toEqual([]);
+  expect(report.deadlineTargetMet, "The 90% deadline target requires 4/4 correct dates").toBe(true);
 });

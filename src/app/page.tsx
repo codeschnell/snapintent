@@ -71,6 +71,7 @@ import {
   gemGroups,
   type GemGroup,
   predict,
+  valid,
   type Shot,
 } from "../lib/rules";
 
@@ -431,6 +432,8 @@ function Review({
   const [task, editTask] = useState<{
     title: string;
     due: string;
+    year?: string;
+    skipDate?: boolean;
     suggestion?: ReturnType<typeof predict>;
   }>();
   const [tags, editTags] = useState(() => initial.tags?.join(", ") ?? "");
@@ -517,6 +520,7 @@ function Review({
     const suggestion = predict(
       row.text,
       row.categoryConfirmed ? row.category : undefined,
+      navigator.language,
     );
     editTask({ title: suggestion.title, due: suggestion.due, suggestion });
   }
@@ -525,8 +529,17 @@ function Review({
     editTask(undefined);
     fail("");
   }
+  const reviewDate =
+    !task?.due && !task?.skipDate ? task?.suggestion?.review : undefined;
+  const year = reviewDate?.year || task?.year || "";
+  const choices =
+    reviewDate?.options
+      .map((md) => year + "-" + md)
+      .filter((iso) => /^[1-9]\d{3}$/.test(year) && valid(iso)) ?? [];
   function saveTask(status: "pending" | "completed" | "dismissed") {
     if (!task?.title.trim()) return fail("Enter a task title first.");
+    if (reviewDate)
+      return fail("Confirm the date, enter it manually or choose No deadline.");
     if (!deadline.current?.reportValidity()) return;
     return save(taskChanges(row, { ...task, status }));
   }
@@ -552,14 +565,79 @@ function Review({
                 separate from the deadline.
               </p>
             )}
-            {task.suggestion.checkDeadline && !task.due && (
-              <p>
-                Which date applies? Check the original and enter a deadline only
-                if you’re sure.
-              </p>
+            {reviewDate && (
+              <div className="date-review">
+                <p>Which date applies? Check the screenshot before choosing.</p>
+                {!reviewDate.year && (
+                  <label>
+                    Confirm the year for{" "}
+                    {reviewDate.options
+                      .map((md) =>
+                        new Intl.DateTimeFormat(navigator.language, {
+                          calendar: "gregory",
+                          day: "numeric",
+                          month: "long",
+                        }).format(new Date("2000-" + md + "T12:00:00")),
+                      )
+                      .join(" or ")}
+                    <input
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="YYYY"
+                      value={year}
+                      onChange={(e) => {
+                        fail("");
+                        editTask({ ...task, year: e.target.value });
+                      }}
+                    />
+                  </label>
+                )}
+                {reviewDate.options.length > 1 && (
+                  <p>Your browser’s regional date format is shown first.</p>
+                )}
+                <div aria-live="polite">
+                  {year.length === 4 && !choices.length && (
+                    <p>Enter a valid year for this date.</p>
+                  )}
+                  {choices.map((iso) => (
+                    <button
+                      key={iso}
+                      onClick={() => {
+                        fail("");
+                        editTask({ ...task, due: iso });
+                        deadline.current?.focus();
+                      }}
+                    >
+                      Use{" "}
+                      {new Intl.DateTimeFormat(navigator.language, {
+                        calendar: "gregory",
+                        dateStyle: "long",
+                      }).format(new Date(iso + "T12:00:00"))}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => {
+                    fail("");
+                    editTask({ ...task, skipDate: true });
+                    deadline.current?.focus();
+                  }}
+                >
+                  No deadline
+                </button>
+              </div>
             )}
+            {task.suggestion.checkDeadline &&
+              !task.due &&
+              !reviewDate &&
+              !task.skipDate && (
+                <p>
+                  Which date applies? Check the original and enter a deadline
+                  only if you’re sure.
+                </p>
+              )}
             {task.suggestion.due && task.due === task.suggestion.due && (
-              <p>Application deadline found in the screenshot text.</p>
+              <p>Deadline found in the screenshot text.</p>
             )}
             {task.suggestion.title && (
               <button onClick={() => editTask({ title: "", due: "" })}>
@@ -584,7 +662,10 @@ function Review({
             min="0001-01-01"
             max="9999-12-31"
             value={task.due}
-            onChange={(e) => editTask({ ...task, due: e.target.value })}
+            onChange={(e) => {
+              fail("");
+              editTask({ ...task, due: e.target.value, skipDate: true });
+            }}
           />
         </label>
         {task.due && (

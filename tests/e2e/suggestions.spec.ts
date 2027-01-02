@@ -16,6 +16,87 @@ async function setup(page: Page) {
   return { button, category, text, title, deadline };
 }
 
+for (const [locale, first, second] of [
+  ["en-IN", "2030-06-05", "2030-05-06"],
+  ["en-US", "2030-05-06", "2030-06-05"],
+] as const) {
+  test.describe(locale, () => {
+    test.use({ locale, viewport: { width: 375, height: 812 } });
+    test("offer both readings in regional order and allow the alternate date", async ({
+      page,
+    }) => {
+      const { button, text, deadline } = await setup(page);
+      await text.fill("Internship\nApply before 05/06/2030");
+      await button("Add task").click();
+      await expect(deadline).toHaveValue("");
+      const options = page.getByRole("button", { name: /^Use / });
+      const format = new Intl.DateTimeFormat(locale, {
+        dateStyle: "long",
+        calendar: "gregory",
+      });
+      await expect(options).toHaveText(
+        [first, second].map(
+          (date) => "Use " + format.format(new Date(date + "T12:00:00")),
+        ),
+      );
+      await options.last().press("Space");
+      await expect(deadline).toHaveValue(second);
+      await expect(deadline).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(button("Add task")).toBeFocused();
+    });
+  });
+}
+
+test("confirm a missing year, validate leap day and keep the confirmed date", async ({
+  page,
+}) => {
+  const { button, text, deadline } = await setup(page);
+  await text.fill("Internship\nSubmit by 29 February");
+  await button("Add task").click();
+  const year = page.getByLabel(/Confirm the year/);
+  await expect(year).toHaveValue("");
+  await expect(deadline).toHaveValue("");
+  await button("Create task").click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "Confirm the date",
+  );
+  await year.fill("2031");
+  await expect(
+    page.getByText("Enter a valid year for this date."),
+  ).toBeVisible();
+  await year.fill("2032");
+  await expect(deadline).toHaveValue("");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /^Use / })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(year).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(deadline).toHaveValue("2032-02-29");
+  await button("Create task").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await page.getByText("Fern Studio.png", { exact: true }).click();
+  await button("Manage task").click();
+  await expect(deadline).toHaveValue("2032-02-29");
+});
+
+test("a missing year can be skipped without inventing a date", async ({
+  page,
+}) => {
+  const { button, text, deadline } = await setup(page);
+  await text.fill("Invoice\nPayment due 8/9");
+  await button("Add task").click();
+  await button("No deadline").click();
+  await expect(deadline).toHaveValue("");
+  await button("Create task").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await button("Hidden screenshot Open to view").click();
+  await button("Manage task").click();
+  await expect(deadline).toHaveValue("");
+});
+
 test("suggestions are optional and saved choices take priority after a reload", async ({
   page,
 }) => {

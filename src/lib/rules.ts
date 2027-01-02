@@ -83,34 +83,75 @@ const months =
   "january february march april may june july august september october november december".split(
     " ",
   );
-function calendarDate(raw: string) {
-  // Accept only complete dates with an English month and an explicit year.
-  const parts = raw
-    .trim()
-    .replace(/[.]$/, "")
-    .replace(/,\s+/g, " ")
-    .split(/\s+/);
-  if (parts.length !== 3) return "";
-  const [a, b, year] = parts;
-  const [day, month] = /^\d/.test(a) ? [a, b] : [b, a];
-  const index = months.findIndex((m) => month === m || month === m.slice(0, 3));
-  if (index < 0 || !/^\d{1,2}$/.test(day) || !/^[1-9]\d{3}$/.test(year))
-    return "";
-  const iso = [
-    year,
-    String(index + 1).padStart(2, "0"),
-    day.padStart(2, "0"),
-  ].join("-");
-  return valid(iso) ? iso : "";
+type DateReading = { year: string; options: string[] };
+
+function readDate(raw: string, locale?: string): DateReading | undefined {
+  const value = raw.trim().replace(/\.$/, "");
+  const iso = /^([1-9]\d{3})-(\d\d)-(\d\d)$/.exec(value);
+  if (iso)
+    return valid(value)
+      ? { year: iso[1], options: [value.slice(5)] }
+      : undefined;
+
+  let year: string;
+  let pairs: [number, number][];
+  const numeric = /^(\d{1,2})([./-])(\d{1,2})(?:\2([1-9]\d{3}))?$/.exec(value);
+  if (numeric) {
+    const a = Number(numeric[1]),
+      b = Number(numeric[3]);
+    year = numeric[4] ?? "";
+    // Region determines display order only. Never guess between two valid dates.
+    const first = new Intl.DateTimeFormat(locale, {
+      calendar: "gregory",
+      day: "numeric",
+      month: "numeric",
+    })
+      .formatToParts(0)
+      .find((p) => p.type === "day" || p.type === "month");
+    pairs =
+      first?.type === "day"
+        ? [
+            [b, a],
+            [a, b],
+          ]
+        : [
+            [a, b],
+            [b, a],
+          ];
+  } else {
+    const named =
+      /^(?:(\d{1,2}) ([a-z]+)|([a-z]+) (\d{1,2}))(?:,? ([1-9]\d{3}))?$/.exec(
+        value,
+      );
+    if (!named) return;
+    const name = named[2] ?? named[3];
+    const month =
+      months.findIndex((m) => name === m || name === m.slice(0, 3)) + 1;
+    year = named[5] ?? "";
+    pairs = [[month, Number(named[1] ?? named[4])]];
+  }
+  const options = new Set<string>();
+  for (const [month, day] of pairs) {
+    const md =
+      String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    // Allow a possible leap day until the user supplies the actual year.
+    if (valid((year || "2000") + "-" + md)) options.add(md);
+  }
+  if (options.size) return { year, options: [...options] };
 }
 
-export function labeledDates(text: string) {
-  const application: string[] = [];
-  const events: string[] = [];
+function completeDate(reading?: DateReading) {
+  return reading?.year && reading.options.length === 1
+    ? reading.year + "-" + reading.options[0]
+    : "";
+}
+
+export function labeledDates(text: string, locale?: string) {
+  const deadlines: (DateReading | undefined)[] = [];
+  const events: (DateReading | undefined)[] = [];
   const normalized = text.toLowerCase().replace(/[^\S\r\n]+/g, " ");
-  // Keep event dates separate, even when the poster also contains an application.
   const labels =
-    /\b(apply by|application deadline|workshop on|event on|event date)\b/g;
+    /\b(workshop on|event on|event date|gates open(?: on)?|apply (?:by|before)|applications? closes?(?: on)?|(?:application |submission |registration |payment )?deadline(?: is| for submission)?|submit(?: (?:your )?(?:resume|application|assignment|proposal|documents))? (?:by|before)|last date (?:for (?:registration|submission|applications)|to (?:apply|register|submit))|register by|(?:payment|invoice|balance) due(?: date| on| by)?|due (?:date|on|by)|pay by)\b/g;
   const matches = Array.from(normalized.matchAll(labels));
   for (const [i, match] of matches.entries()) {
     const start = match.index!;
@@ -121,28 +162,33 @@ export function labeledDates(text: string) {
     const rest = normalized
       .slice(start + match[0].length, matches[i + 1]?.index)
       .replace(/^\s*[:–-]?\s*/, "");
-    const line = rest.split(/\r?\n/)[0].replace(/[;|]\s*$/, "");
-    const target = match[1].startsWith("appl") ? application : events;
+    const [line, ...following] = rest.split(/\r?\n/);
+    const target = /^(workshop|event|gates)/.test(match[1])
+      ? events
+      : deadlines;
     const ambiguous =
-      /\b(?:not|ignore|cancelled|canceled|example|no|don't|don’t)\b/.test(
+      /\b(?:not|ignore|cancelled|canceled|example|no|don't|don’t|old|previous|original|was|expired)\b/.test(
         prefix,
       ) ||
-      /\n\s*(?:or\b|and\b|\d)/.test(rest) ||
-      rest
-        .split(/\r?\n/)
-        .slice(1)
-        .some((line) => {
-          const month = line.trim().match(/^([a-z]+)\s+\d{1,2}\b/)?.[1];
-          return (
-            month && months.some((m) => month === m || month === m.slice(0, 3))
-          );
-        });
-    target.push(ambiguous ? "" : calendarDate(line));
+      following.some((s) => {
+        const next = s.trim();
+        if (/^(?:or\b|and\b|\d)/.test(next)) return true;
+        const month = next.match(/^([a-z]+) \d{1,2}\b/)?.[1];
+        return (
+          month && months.some((m) => month === m || month === m.slice(0, 3))
+        );
+      });
+    target.push(
+      ambiguous ? undefined : readDate(line.replace(/[;|]\s*$/, ""), locale),
+    );
   }
+  const single = deadlines.length === 1 ? deadlines[0] : undefined;
+  const deadline = completeDate(single);
   return {
-    deadline: application.length === 1 ? application[0] : "",
-    event: events.length === 1 ? events[0] : "",
-    hasDeadlineLabel: application.length > 0,
+    deadline,
+    review: deadline ? undefined : single,
+    event: events.length === 1 ? completeDate(events[0]) : "",
+    hasDeadlineLabel: deadlines.length > 0,
   };
 }
 
@@ -155,16 +201,28 @@ export function actionTitle(category: string, hits: string[]): string {
 }
 
 // Deadline extraction is only needed when the user requests a task.
-export function predict(text: string, chosenCategory?: string) {
+export function predict(
+  text: string,
+  chosenCategory?: string,
+  locale?: string,
+) {
   const { category: inferred, hits } = classify(text);
   const category = chosenCategory ?? inferred;
-  const { deadline, event, hasDeadlineLabel } = labeledDates(text);
-  const due = category === "Career" && inferred === "Career" ? deadline : "";
+  const { deadline, review, event, hasDeadlineLabel } = labeledDates(
+    text,
+    locale,
+  );
+  // A clearly labelled date stands on its own unless the user overrode the suggestion.
+  const keepDate =
+    chosenCategory === undefined ||
+    (category === inferred && category !== "Uncertain");
+  const due = keepDate ? deadline : "";
   const title = actionTitle(category, hits);
   return {
     category,
     title,
     due,
+    review: keepDate ? review : undefined,
     event,
     hits,
     checkDeadline: hasDeadlineLabel && !due,

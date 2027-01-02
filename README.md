@@ -82,7 +82,11 @@ After a build, run `npm.cmd run test:e2e -- storage.spec.ts --trace off` for the
 
 In a screenshot's details, expand **How was this scored?** to see the matched words and points. A tie or weak evidence produces **No clear category**. Choose a different category, use the suggestion or select **Leave uncertain**, then save. A manual choice takes priority when drafting a task.
 
-The task editor can suggest a title and an explicit application deadline. Only complete English month dates are recognized. A workshop date appears separately. For missing years, numeric dates or competing deadlines, check the original before entering a date yourself. **Start blank** clears the proposed title and date. **Cancel** discards the draft. No task is created until you choose **Create task**.
+In **Add task**, SnapIntent looks for explicit deadlines such as “Submit by”, “Applications close”, “Last date for registration” and “Payment due”. It recognizes English month names, ISO dates and numeric dates. Event dates stay separate. Competing deadlines stay blank.
+
+For a date like `05/06/2027`, choose between 5 June and May 6. Your browser’s language and region determine which appears first. No GPS, IP lookup or location permission is used. If your region differs from your browser settings, you can choose the other reading.
+
+If the year is missing, enter four digits and select the full date to confirm it. You can also set the date manually or choose **No deadline**. **Start blank** clears the proposal. **Cancel** discards the draft. Check the screenshot before selecting **Create task**.
 
 See the [Day 11 examples and rule checks](evidence/daily-logs/day-11.md). After building, run `npm.cmd run test:e2e -- suggestions.spec.ts --trace off` to verify editing, rejection and saved choices.
 
@@ -158,9 +162,9 @@ Use `node scripts/day-19.mjs --prepare` for just the fictional files or `node sc
 
 ## Contribute
 
-The [Day 22 release report](evaluations/results/day-22.md) explains why the release is on hold. The workflow checks the frozen benchmark on every push and PR. A green regression check alone does not certify the 90% deadline target. Run `npm.cmd run test:pages` after the filtered build for desktop and touch-phone emulation. See the [preview guide](docs/07-deploy/day-20-pages.md) for testing a hosted origin.
+The [Day 22 release report](evaluations/results/day-22.md) records the original deadline shortfall. The [regional deadline follow-up](evidence/daily-logs/day-22.md#regional-deadline-follow-up) documents the parser and confirmation changes. Run `npm.cmd run test:pages` after the filtered build for desktop and touch-phone emulation. See the [preview guide](docs/07-deploy/day-20-pages.md) for testing a hosted origin.
 
-After building, run `npm.cmd run evaluate` to repeat the [Day 17 classification benchmark](evaluations/results/day-17.md) in isolation. It uses the 40 synthetic Day 3 images. Weighted rules classified 37/40 correctly and suggested an acceptable action or abstention on 32/40. Both approaches extracted just 1/4 explicit deadlines. Check dates against the original before confirming a task.
+After building, run `npm.cmd run evaluate` to repeat the [Day 17 classification benchmark](evaluations/results/day-17.md) in isolation. The workflow checks the same 40 synthetic images on every push and PR. The 90% deadline target requires the production rules to recover all four explicit deadlines. Incorrect nonblank dates fail separately.
 
 For the [Day 15 business-rule checks](docs/05-test/day-15-business-rules.md), run `node_modules/.bin/vitest.cmd run tests/unit/business-rules.test.ts` in PowerShell. Use `npm.cmd test` for all unit tests. Neither command requires a running server.
 
