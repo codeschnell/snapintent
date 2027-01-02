@@ -1,0 +1,1941 @@
+{
+  "metrics": {
+    "external": 0,
+    "ocrExact": 0,
+    "summary": [
+      {
+        "method": "keywords",
+        "ocr": {
+          "categories": 35,
+          "actions": 28,
+          "deadlines": 1,
+          "invented": 0,
+          "events": 3,
+          "falseEvents": 0,
+          "uncertain": 6,
+          "correctUncertain": 3
+        },
+        "clean": {
+          "categories": 35,
+          "actions": 28,
+          "deadlines": 1,
+          "invented": 0,
+          "events": 3,
+          "falseEvents": 0,
+          "uncertain": 6,
+          "correctUncertain": 3
+        }
+      },
+      {
+        "method": "weighted",
+        "ocr": {
+          "categories": 37,
+          "actions": 32,
+          "deadlines": 1,
+          "invented": 0,
+          "events": 3,
+          "falseEvents": 0,
+          "uncertain": 8,
+          "correctUncertain": 5
+        },
+        "clean": {
+          "categories": 37,
+          "actions": 32,
+          "deadlines": 1,
+          "invented": 0,
+          "events": 3,
+          "falseEvents": 0,
+          "uncertain": 8,
+          "correctUncertain": 5
+        }
+      }
+    ]
+  },
+  "results": [
+    {
+      "name": "IMG_01.png",
+      "text": "@ helpers.py\nFormat display name\ndef format_name(value):\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_01.png",
+        "category": "Development",
+        "acceptableActions": [
+          "Review code"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "helpers.py",
+          "Format display name",
+          "def format_name(value):"
+        ],
+        "sha256": "889f0128f5b8566a9e0ca20e21bdc9494f05031c0fa67344c631b5d3ccd27f38"
+      }
+    },
+    {
+      "name": "IMG_02.png",
+      "text": "@ Shore Stage\nSunset concert\nEvent on 4 April 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-04-04"
+      },
+      "weighted": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-04-04"
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-04-04"
+        },
+        "weighted": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-04-04"
+        }
+      },
+      "expected": {
+        "file": "images/IMG_02.png",
+        "category": "Events",
+        "acceptableActions": [
+          "Review event details"
+        ],
+        "deadline": null,
+        "eventDate": "2027-04-04",
+        "lines": [
+          "Shore Stage",
+          "Sunset concert",
+          "Event on 4 April 2027"
+        ],
+        "sha256": "487ba9e3fc3865a5bd7fd287f7877e5661c6705fd717e2a716e428ea09a94a15"
+      }
+    },
+    {
+      "name": "IMG_03.png",
+      "text": "@ Cloud Shelf\nStanding desk\nSale starts 11 May 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_03.png",
+        "category": "Shopping",
+        "acceptableActions": [
+          "Compare prices"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Cloud Shelf",
+          "Standing desk",
+          "Sale starts 11 May 2027"
+        ],
+        "sha256": "b0b8d4ca001636636adbb124cd1e88d0d8a921a5cd2583513ecd6f689b17a628"
+      }
+    },
+    {
+      "name": "IMG_04.png",
+      "text": "@ Sable Systems\nSummer internship\nApply by 05/06/27\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_04.png",
+        "category": "Career",
+        "acceptableActions": [
+          "Apply for internship",
+          "Prepare application"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Sable Systems",
+          "Summer internship",
+          "Apply by 05/06/27"
+        ],
+        "sha256": "17dcc0d377bd85a589b79d985665468bc56588c7317177b3be312cc231a68e2f"
+      }
+    },
+    {
+      "name": "IMG_05.png",
+      "text": "@ Saved item\nReference 42\nRs. 60,000\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_05.png",
+        "category": "Uncertain",
+        "acceptableActions": [
+          "Abstain"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Saved item",
+          "Reference 42",
+          "Rs. 60,000"
+        ],
+        "sha256": "cfb25d509dcb50d1065b569768d9b315f98cb4a986c7f4bc60e4d40bac9fd91e"
+      }
+    },
+    {
+      "name": "IMG_06.png",
+      "text": "@ Reed Books\nPayment successful\nPaid Rs. 720 on 12 Mar 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_06.png",
+        "category": "Expenses",
+        "acceptableActions": [
+          "Log expense"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Reed Books",
+          "Payment successful",
+          "Paid Rs. 720 on 12 Mar 2027"
+        ],
+        "sha256": "8c6cd04ca3a0a516e117b7886d8cc91932b77154ebdd917311e1bff45ea4dfdd"
+      }
+    },
+    {
+      "name": "IMG_07.png",
+      "text": "@ Build console\nInstall dependencies\nnpm install local-demo\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_07.png",
+        "category": "Development",
+        "acceptableActions": [
+          "Review code"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Build console",
+          "Install dependencies",
+          "npm install local-demo"
+        ],
+        "sha256": "c6c84571054829935c8dde57966f266e3250634e06811dd526ade59a4093851b"
+      }
+    },
+    {
+      "name": "IMG_08.png",
+      "text": "@ Pattern Lab\nWatercolour tutorial\nMixing warm colours\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_08.png",
+        "category": "Learning",
+        "acceptableActions": [
+          "Practice the lesson"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Pattern Lab",
+          "Watercolour tutorial",
+          "Mixing warm colours"
+        ],
+        "sha256": "81ab8c4bdf2abe91e091d1e627ea132e1512193caaa07d80bfd40107456f24bc"
+      }
+    },
+    {
+      "name": "IMG_09.png",
+      "text": "@ Trail Box\nCanvas backpack\nBuy now for Rs. 2,199\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_09.png",
+        "category": "Shopping",
+        "acceptableActions": [
+          "Compare prices"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Trail Box",
+          "Canvas backpack",
+          "Buy now for Rs. 2,199"
+        ],
+        "sha256": "cb963079509b6f8eae71ae152713ec3f555b0beb5fe39025ae06488bc9b54781"
+      }
+    },
+    {
+      "name": "IMG_10.png",
+      "text": "@ Linden Labs\nResearch internship\nApply by 08 March 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "2027-03-08",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "2027-03-08",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "2027-03-08",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "2027-03-08",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_10.png",
+        "category": "Career",
+        "acceptableActions": [
+          "Apply for internship",
+          "Prepare application"
+        ],
+        "deadline": "2027-03-08",
+        "eventDate": null,
+        "lines": [
+          "Linden Labs",
+          "Research internship",
+          "Apply by 08 March 2027"
+        ],
+        "sha256": "fc8f876ac52cd341e1a857247a3a056f4f2459a22b80fefe1776f67d973c8257"
+      }
+    },
+    {
+      "name": "IMG_11.png",
+      "text": "@ Private notes\nAnniversary ideas\nMake a photo album\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_11.png",
+        "category": "Personal",
+        "acceptableActions": [
+          "Save a reminder"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Private notes",
+          "Anniversary ideas",
+          "Make a photo album"
+        ],
+        "sha256": "bda2744f54be2c73c06a1ad074db76ed3907364f95ab2162667c21b8654bdd35"
+      }
+    },
+    {
+      "name": "IMG_12.png",
+      "text": "@ Lakeview Stay\nBooking receipt\nPaid INR 64,000\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_12.png",
+        "category": "Expenses",
+        "acceptableActions": [
+          "Log expense"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Lakeview Stay",
+          "Booking receipt",
+          "Paid INR 64,000"
+        ],
+        "sha256": "04481547e13f1dfbddc51716ebcbf856a16f41a1832b0b8fbd1e9c6602415e80"
+      }
+    },
+    {
+      "name": "IMG_13.png",
+      "text": "@ Open Courtyard\nCeramics workshop\nWorkshop on 9 June 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-06-09"
+      },
+      "weighted": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-06-09"
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-06-09"
+        },
+        "weighted": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-06-09"
+        }
+      },
+      "expected": {
+        "file": "images/IMG_13.png",
+        "category": "Events",
+        "acceptableActions": [
+          "Review event details"
+        ],
+        "deadline": null,
+        "eventDate": "2027-06-09",
+        "lines": [
+          "Open Courtyard",
+          "Ceramics workshop",
+          "Workshop on 9 June 2027"
+        ],
+        "sha256": "1feb48d2b47fe6e21a1526b44e80fcf18440e88678e7887369d1fb31166e43d9"
+      }
+    },
+    {
+      "name": "IMG_14.png",
+      "text": "@ Orbit School\nPhotography course\nLesson 4 - Natural light\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_14.png",
+        "category": "Learning",
+        "acceptableActions": [
+          "Practice the lesson"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Orbit School",
+          "Photography course",
+          "Lesson 4 - Natural light"
+        ],
+        "sha256": "b464b317e77f055feac1403cec9eba37a4c3dc0fb62447207f1a1373539ec407"
+      }
+    },
+    {
+      "name": "IMG_15.png",
+      "text": "@ Echo Cart\nWireless headphones\nOffer price Rs. 58,000\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_15.png",
+        "category": "Shopping",
+        "acceptableActions": [
+          "Compare prices"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Echo Cart",
+          "Wireless headphones",
+          "Offer price Rs. 58,000"
+        ],
+        "sha256": "de098cb10cd6ea9e3739a7cd269d3acafa9e61574bcedad88fb12db157fcb704"
+      }
+    },
+    {
+      "name": "IMG_16.png",
+      "text": "@ Reading list\nConcert and course\nTwo links saved\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_16.png",
+        "category": "Uncertain",
+        "acceptableActions": [
+          "Abstain"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Reading list",
+          "Concert and course",
+          "Two links saved"
+        ],
+        "sha256": "5a00e055d50c972d07c82c2363c3656e0217442b731496133579399b60da1b34"
+      }
+    },
+    {
+      "name": "IMG_17.png",
+      "text": "@ Home notes\nBirthday gift ideas\nA handmade notebook\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_17.png",
+        "category": "Personal",
+        "acceptableActions": [
+          "Save a reminder"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Home notes",
+          "Birthday gift ideas",
+          "A handmade notebook"
+        ],
+        "sha256": "e6f33c4b4cc6c55e4a2f58a3fdb5062cd089359a194729023cc1313ce2755c8a"
+      }
+    },
+    {
+      "name": "IMG_18.png",
+      "text": "@ Inventory query\nAvailable records\nSELECT id FROM inventory\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_18.png",
+        "category": "Development",
+        "acceptableActions": [
+          "Review code"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Inventory query",
+          "Available records",
+          "SELECT id FROM inventory"
+        ],
+        "sha256": "438c2545ffe76d705ed52d8c205a7d901be60f112a5ff2a4df504139a537008c"
+      }
+    },
+    {
+      "name": "IMG_19.png",
+      "text": "@ Mist Park\nSpring festival\nGates open 10 May 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_19.png",
+        "category": "Events",
+        "acceptableActions": [
+          "Review event details"
+        ],
+        "deadline": null,
+        "eventDate": "2027-05-10",
+        "lines": [
+          "Mist Park",
+          "Spring festival",
+          "Gates open 10 May 2027"
+        ],
+        "sha256": "1d36e2e99f6ccb7170d0995806507928aa1650e4ef573245a122c49c05d127d0"
+      }
+    },
+    {
+      "name": "IMG_20.png",
+      "text": "@ Learnline\nJava collections tutorial\nHashMap basics for beginners\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_20.png",
+        "category": "Learning",
+        "acceptableActions": [
+          "Practice the lesson"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Learnline",
+          "Java collections tutorial",
+          "HashMap basics for beginners"
+        ],
+        "sha256": "af964a59bf653e2cb1867bc2c25967928e5a76e86571d7b9c355def1b189adb5"
+      }
+    },
+    {
+      "name": "IMG_21.png",
+      "text": "@ Fieldnote Studio\nDesign trainee opening\nSubmit resume by 1 May 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Review application",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Review application",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_21.png",
+        "category": "Career",
+        "acceptableActions": [
+          "Prepare application"
+        ],
+        "deadline": "2027-05-01",
+        "eventDate": null,
+        "lines": [
+          "Fieldnote Studio",
+          "Design trainee opening",
+          "Submit resume by 1 May 2027"
+        ],
+        "sha256": "6fbb89e02ff09828f5cfd67f114d0cecfbc561e318f21657221afcb51f96f102"
+      }
+    },
+    {
+      "name": "IMG_22.png",
+      "text": "@ Notice board\nWorkshop or internship?\nChoose one option\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_22.png",
+        "category": "Uncertain",
+        "acceptableActions": [
+          "Abstain"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Notice board",
+          "Workshop or internship?",
+          "Choose one option"
+        ],
+        "sha256": "a5d2a932a68766a1bade5a91dbafc37f73265b919e6596a7f195634757ea3a13"
+      }
+    },
+    {
+      "name": "IMG_23.png",
+      "text": "@ Desk Rental\nMonthly invoice\nPayment due 15 May 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_23.png",
+        "category": "Expenses",
+        "acceptableActions": [
+          "Log expense",
+          "Review invoice"
+        ],
+        "deadline": "2027-05-15",
+        "eventDate": null,
+        "lines": [
+          "Desk Rental",
+          "Monthly invoice",
+          "Payment due 15 May 2027"
+        ],
+        "sha256": "cf90d474552fb68d404bef921878dec9551df55a1e1337c94221586a986361fd"
+      }
+    },
+    {
+      "name": "IMG_24.png",
+      "text": "@ Studio CLI\nDebug session\nStack trace at line 32\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_24.png",
+        "category": "Development",
+        "acceptableActions": [
+          "Review code"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Studio CLI",
+          "Debug session",
+          "Stack trace at line 32"
+        ],
+        "sha256": "41bfd146a1d1cead1fb5189c119625e49f978830585e9675e831ae41738bac9e"
+      }
+    },
+    {
+      "name": "IMG_25.png",
+      "text": "@ Acorn Hall\nPoetry workshop\nWorkshop on 21 Mar 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-03-21"
+      },
+      "weighted": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": "2027-03-21"
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-03-21"
+        },
+        "weighted": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": "2027-03-21"
+        }
+      },
+      "expected": {
+        "file": "images/IMG_25.png",
+        "category": "Events",
+        "acceptableActions": [
+          "Review event details"
+        ],
+        "deadline": null,
+        "eventDate": "2027-03-21",
+        "lines": [
+          "Acorn Hall",
+          "Poetry workshop",
+          "Workshop on 21 Mar 2027"
+        ],
+        "sha256": "1aebd1ae47cc947d3326e6d9031979aa64f0a2b310e115510b01ce2ce3a1409f"
+      }
+    },
+    {
+      "name": "IMG_26.png",
+      "text": "@ Mint Loom\nLinen shirt discount\nListed price Rs. 1,499\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_26.png",
+        "category": "Shopping",
+        "acceptableActions": [
+          "Compare prices"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Mint Loom",
+          "Linen shirt discount",
+          "Listed price Rs. 1,499"
+        ],
+        "sha256": "98047d99401f60af47ac443e037ebcadb02b2f87ac35a7e0b363ab95f9b85273"
+      }
+    },
+    {
+      "name": "IMG_27.png",
+      "text": "@ Juniper Office\nHiring a junior writer\nApplications close 30 Apr 2027\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Review application",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Review application",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_27.png",
+        "category": "Career",
+        "acceptableActions": [
+          "Prepare application"
+        ],
+        "deadline": "2027-04-30",
+        "eventDate": null,
+        "lines": [
+          "Juniper Office",
+          "Hiring a junior writer",
+          "Applications close 30 Apr 2027"
+        ],
+        "sha256": "df1407385a9ef178ff7d310980cd1e62ee7a185ca251aa8918acf69149790b0a"
+      }
+    },
+    {
+      "name": "IMG_28.png",
+      "text": "@ Kitchen board\nFamily favourites\nMango and coconut rice\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_28.png",
+        "category": "Personal",
+        "acceptableActions": [
+          "Save a reminder"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Kitchen board",
+          "Family favourites",
+          "Mango and coconut rice"
+        ],
+        "sha256": "377a902a613710c1c5958f4845f828155f6ef7ece896a13ad9ebf54883db0276"
+      }
+    },
+    {
+      "name": "IMG_29.png",
+      "text": "@ Rail Counter\nTravel invoice\nTotal due Rs. 950\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_29.png",
+        "category": "Expenses",
+        "acceptableActions": [
+          "Log expense",
+          "Review invoice"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Rail Counter",
+          "Travel invoice",
+          "Total due Rs. 950"
+        ],
+        "sha256": "54ad04b54eb6dd920c166bb07c05a468f4eb5dbdbe7a523dd27c970ee3fd3791"
+      }
+    },
+    {
+      "name": "IMG_30.png",
+      "text": "@ Cache.java\nMap implementation\nvar map = new HashMap<>();\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Development",
+        "title": "Review code",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Development",
+          "title": "Review code",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_30.png",
+        "category": "Development",
+        "acceptableActions": [
+          "Review code"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Cache.java",
+          "Map implementation",
+          "var map = new HashMap<>();"
+        ],
+        "sha256": "eb7266a26cb3f2498f66407062f5efccf75afe22ee066c68d1720ca9285aef2d"
+      }
+    },
+    {
+      "name": "IMG_31.png",
+      "text": "@ Dawn Classroom\nSpanish practice\nFive everyday phrases\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_31.png",
+        "category": "Learning",
+        "acceptableActions": [
+          "Practice the lesson"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Dawn Classroom",
+          "Spanish practice",
+          "Five everyday phrases"
+        ],
+        "sha256": "93cc83838327f06da66063011f0753c441428c3aca386ec07bff24ed8914e87f"
+      }
+    },
+    {
+      "name": "IMG_32.png",
+      "text": "@ Pebble Market\nDesk lamp on sale\nSave 25 percent\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Shopping",
+        "title": "Compare prices",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Shopping",
+          "title": "Compare prices",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_32.png",
+        "category": "Shopping",
+        "acceptableActions": [
+          "Compare prices"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Pebble Market",
+          "Desk lamp on sale",
+          "Save 25 percent"
+        ],
+        "sha256": "8b410e21c963fca0ecd9425c66e1f46cd6d5a2d7d7c851693d2d310cd9ec5eed"
+      }
+    },
+    {
+      "name": "IMG_33.png",
+      "text": "@ Draft\nRemember this\nMore details soon\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_33.png",
+        "category": "Uncertain",
+        "acceptableActions": [
+          "Abstain"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Draft",
+          "Remember this",
+          "More details soon"
+        ],
+        "sha256": "02586fcee0dae09e356618f0db0c11fa85a83a1407b813897b771fe3dd49eb6b"
+      }
+    },
+    {
+      "name": "IMG_34.png",
+      "text": "@ Coast itinerary\nSummer vacation\nPack sunscreen and hats\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_34.png",
+        "category": "Personal",
+        "acceptableActions": [
+          "Save a reminder"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Coast itinerary",
+          "Summer vacation",
+          "Pack sunscreen and hats"
+        ],
+        "sha256": "1bb04eff04a807bd12b706bf827894a65bc52c0f6d118d9bc1ae8ef9a7b0e138"
+      }
+    },
+    {
+      "name": "IMG_35.png",
+      "text": "@ Blue Ferry\nPayment successful\nPaid Rs. 58,000\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Expenses",
+        "title": "Review expense",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Expenses",
+          "title": "Review expense",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_35.png",
+        "category": "Expenses",
+        "acceptableActions": [
+          "Log expense"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Blue Ferry",
+          "Payment successful",
+          "Paid Rs. 58,000"
+        ],
+        "sha256": "e8c4d9ae22a853dec5508099ac1f336b95efa7bcbbf06ebace1bfea0011acaaf"
+      }
+    },
+    {
+      "name": "IMG_36.png",
+      "text": "@® River Theatre\nFilm screening\nEvent on 12/06/27\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Events",
+        "title": "Review event details",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Events",
+          "title": "Review event details",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_36.png",
+        "category": "Events",
+        "acceptableActions": [
+          "Review event details"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "River Theatre",
+          "Film screening",
+          "Event on 12/06/27"
+        ],
+        "sha256": "ab7fe909bb67bc0e3134870860b4d8d4ef5844a77915c140d0308bc5d50b539b"
+      }
+    },
+    {
+      "name": "IMG_37.png",
+      "text": "@ Atlas Academy\nAlgebra lesson\nPractice quadratic equations\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Learning",
+        "title": "Practice the lesson",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Learning",
+          "title": "Practice the lesson",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_37.png",
+        "category": "Learning",
+        "acceptableActions": [
+          "Practice the lesson"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Atlas Academy",
+          "Algebra lesson",
+          "Practice quadratic equations"
+        ],
+        "sha256": "b7e277db4cbe8fd92424b41d42b61e685a533d53d4d3688956da117437612b10"
+      }
+    },
+    {
+      "name": "IMG_38.png",
+      "text": "@ Atlas Row\nInternship applications\nApply by 18 June\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Career",
+        "title": "Apply for internship",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Career",
+          "title": "Apply for internship",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_38.png",
+        "category": "Career",
+        "acceptableActions": [
+          "Apply for internship",
+          "Prepare application"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Atlas Row",
+          "Internship applications",
+          "Apply by 18 June"
+        ],
+        "sha256": "18d518f121b8b3aa40c4f628e426ea5f67c28c88a380bb58c763bdaeade4cd5d"
+      }
+    },
+    {
+      "name": "IMG_39.png",
+      "text": "@ Quick note\nFriday afternoon\n03/04/27\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Uncertain",
+        "title": "",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Uncertain",
+          "title": "",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_39.png",
+        "category": "Uncertain",
+        "acceptableActions": [
+          "Abstain"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Quick note",
+          "Friday afternoon",
+          "03/04/27"
+        ],
+        "sha256": "04c7525745cff3287687a0390b2095c4e3bf65b05ed92dfbc2988b0cf14464d1"
+      }
+    },
+    {
+      "name": "IMG_40.png",
+      "text": "@ Weekend plans\nFamily picnic\nBring the blue blanket\n",
+      "ocr": "Scanned",
+      "keywords": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "weighted": {
+        "category": "Personal",
+        "title": "Save a reminder",
+        "due": "",
+        "event": ""
+      },
+      "ocrExact": false,
+      "clean": {
+        "keywords": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        },
+        "weighted": {
+          "category": "Personal",
+          "title": "Save a reminder",
+          "due": "",
+          "event": ""
+        }
+      },
+      "expected": {
+        "file": "images/IMG_40.png",
+        "category": "Personal",
+        "acceptableActions": [
+          "Save a reminder"
+        ],
+        "deadline": null,
+        "eventDate": null,
+        "lines": [
+          "Weekend plans",
+          "Family picnic",
+          "Bring the blue blanket"
+        ],
+        "sha256": "af05722ae970bf5ae30dc83cf4770d2b4a97b578f85e320627acf4d387e5c033"
+      }
+    }
+  ]
+}

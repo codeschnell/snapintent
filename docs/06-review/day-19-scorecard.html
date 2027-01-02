@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>SnapIntent · Day 19 scorecard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 28px 4%;
+      background: #f6f6fc;
+      color: #231f39;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    header {
+      justify-content: space-between;
+    }
+    b,
+    summary {
+      color: #5134ac;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin: 7px 0 14px;
+      color: #524e68;
+    }
+    section,
+    details {
+      margin: 16px 0;
+      padding: 18px;
+      background: white;
+      border: 1px solid #ded9f1;
+      border-radius: 16px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #bbb6d0;
+      border-radius: 8px;
+      background: white;
+      padding: 8px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      padding: 8px 16px;
+      font-weight: 600;
+    }
+    button[aria-pressed="true"],
+    #copy {
+      background: #5637bf;
+      color: white;
+    }
+    input[type="number"] {
+      width: 96px;
+    }
+    label {
+      font-size: 14px;
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      font: 14px/1.55 monospace;
+    }
+    #warning {
+      color: #932d26;
+    }
+    a {
+      color: #5134ac;
+    }
+    button:focus-visible {
+      outline: 3px solid #9580e8;
+    }
+  </style>
+  <header>
+    <b>SnapIntent / Day 19</b><a href="#results">View results ↓</a>
+  </header>
+  <h1>Five usability sessions</h1>
+  <p>
+    Facilitator only. Ask permission to time and take anonymous notes. Use a
+    separate stopwatch. No names, contact details or real screenshots. This page
+    sends and stores nothing. Copy results before closing or refreshing.
+  </p>
+  <nav aria-label="Participants"></nav>
+  <div id="sessions"></div>
+  <section id="results">
+    <h2>Anonymous results</h2>
+    <p>
+      Copy after each session into a private note. Only timed successes without
+      help count toward the median. Leave unattempted steps blank.
+    </p>
+    <p id="warning" role="alert"></p>
+    <textarea
+      id="report"
+      readonly
+      rows="12"
+      aria-label="Anonymous report"
+    ></textarea>
+    <button id="copy">Copy report</button>
+    <span role="status" id="notice"></span>
+  </section>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const trials = ["Gallery", "SnapIntent", "Payments"];
+    const steps = [
+      "Upload",
+      "Find upload",
+      "Correct category",
+      "Create task",
+      "Revisit task",
+    ];
+    const outcomes = ["", "Done", "Helped", "Stopped", "Timeout"];
+    function select(label, values = outcomes) {
+      return (
+        "<label>" +
+        label +
+        "<select>" +
+        values
+          .map((v) => '<option value="' + v + '">' + (v || "—") + "</option>")
+          .join("") +
+        "</select></label>"
+      );
+    }
+    const count = (label) =>
+      "<label>" + label + '<input type="number" min="0" step="1"></label>';
+    const trial = (name, prompt, key) =>
+      "<section><b>" +
+      name +
+      "</b><p>" +
+      prompt +
+      '</p><div class="row">' +
+      select("Outcome") +
+      '<label>Seconds<input type="number" min="0.01" max="90" step="any"></label>' +
+      count("Wrong opens") +
+      (name === "Payments"
+        ? count("Covers opened") + count("Early disclosures")
+        : "") +
+      "</div><details><summary>Facilitator answer</summary>" +
+      key +
+      "</details></section>";
+    const panels = [];
+    for (let n = 1; n <= 5; n++) {
+      const id = "P0" + n;
+      const tab = document.createElement("button");
+      tab.textContent = id;
+      const panel = document.createElement("div");
+      panel.hidden = n !== 1;
+      tab.setAttribute("aria-pressed", String(n === 1));
+      document.querySelector("nav").append(tab);
+      $("sessions").append(panel);
+      panels.push({ id, tab, panel });
+      tab.onclick = () =>
+        panels.forEach((x) => {
+          x.panel.hidden = x.id !== id;
+          x.tab.setAttribute("aria-pressed", String(x.id === id));
+        });
+      panel.innerHTML =
+        "<form><p>Start on “Go”. Stop on the right answer with the image open, withdrawal or 90 seconds. Keep timing through wrong opens. Done means unaided. Helped means completed with help.</p>" +
+        trial(
+          "Gallery",
+          "In the 12-image File Explorer album, open the North Pier design internship poster and tell me the application deadline.",
+          "IMG_07.png · 18 February 2027",
+        ) +
+        trial(
+          "SnapIntent",
+          "In the prepared app, open the Cedar Lab design internship poster and tell me the application deadline.",
+          "IMG_12.png · 28 February 2027",
+        ) +
+        '<section><b>Upload and follow-up</b><p>Give them IMG_13.png. Ask them to save it, find Willow Studio, change its category to Learning and save it. Ask them to create a task called Pack camera. Refresh and ask them to reopen that task.</p><div class="row">' +
+        steps.map((s) => select(s, outcomes.slice(0, 4))).join("") +
+        "</div></section>" +
+        trial(
+          "Payments",
+          "Press Enter in the launcher and wait for READY. Ask which outgoing payments were around ₹40,000. Have them open the matches and tell you the merchants and amounts.",
+          "Cobalt Ferry ₹37,500 and Pine Lodge ₹41,800. Success requires both and no extras. Count exposed details before opening a result.",
+        ) +
+        '<section><b>Debrief</b><p>What was hardest? What did you expect to happen? Did anything feel too visible?</p><div class="row">' +
+        select("Biggest observed obstacle", [
+          "",
+          "None",
+          ...trials,
+          ...steps,
+          "Privacy",
+          "Other",
+        ]) +
+        '<label>Brief observation or deviation<input maxlength="180" placeholder="No identifying details"></label></div></section><button type="reset">Discard ' +
+        id +
+        "</button></form>";
+      const form = panel.querySelector("form");
+      form.onsubmit = (e) => e.preventDefault();
+      form.onreset = (e) => {
+        if (!confirm("Discard this session?")) e.preventDefault();
+        else setTimeout(update, 0);
+      };
+    }
+    function median(values) {
+      if (!values.length) return "unavailable";
+      const s = values.slice().sort((a, b) => a - b),
+        i = Math.floor(s.length / 2);
+      return Number(((s[i] + s[s.length - 1 - i]) / 2).toFixed(2)) + " s";
+    }
+    function update() {
+      const lines = [],
+        warnings = [],
+        paired = [],
+        groups = Array.from({ length: 8 }, () => []);
+      for (const { id, panel } of panels) {
+        const fields = Array.from(panel.querySelectorAll("input,select"), (f) =>
+          f.value.trim(),
+        );
+        if (!fields.some(Boolean)) continue;
+        const record = [id],
+          times = [];
+        for (const [j, offset] of [0, 3, 11].entries()) {
+          const [state, sec, wrong] = fields.slice(offset, offset + 3);
+          if (!state && !sec && !wrong) continue;
+          const seconds = Number(sec);
+          if (
+            !state ||
+            !(seconds > 0 && seconds <= 90) ||
+            (state === "Timeout" && seconds !== 90) ||
+            !/^\d+$/.test(wrong)
+          ) {
+            warnings.push(
+              id +
+                " " +
+                trials[j] +
+                ": check outcome, seconds and wrong opens (enter 0 if none).",
+            );
+            continue;
+          }
+          groups[j].push({ state, seconds });
+          times[j] = state === "Done" ? seconds : null;
+          record.push(
+            trials[j] + " " + state + " " + seconds + "s, " + wrong + " wrong",
+          );
+        }
+        for (let i = 0; i < 5; i++)
+          if (fields[i + 6]) {
+            groups[i + 3].push({ state: fields[i + 6] });
+            record.push(steps[i] + " " + fields[i + 6]);
+          }
+        if (times[0] && times[1]) paired.push(times[0] - times[1]);
+        if (fields[11] || fields[14] || fields[15]) {
+          if (
+            !fields[11] ||
+            !/^\d+$/.test(fields[14]) ||
+            !/^\d+$/.test(fields[15])
+          )
+            warnings.push(
+              id + " check payments outcome, covers and disclosures.",
+            );
+          record.push(
+            "Covers opened " +
+              (fields[14] || "?") +
+              ", early disclosures " +
+              (fields[15] || "?"),
+          );
+        }
+        if (fields[16]) record.push("Obstacle " + fields[16]);
+        if (fields[17]) record.push(fields[17]);
+        lines.push(record.join(" | "));
+      }
+      const results = [...trials, ...steps].map((s, i) => {
+        const a = groups[i],
+          done = a.filter((x) => x.state === "Done");
+        return (
+          s +
+          " — " +
+          (a.length
+            ? done.length +
+              "/" +
+              a.length +
+              " unaided, " +
+              a.filter((x) => x.state === "Helped").length +
+              " helped" +
+              (i < 3
+                ? ", unaided median " + median(done.map((x) => x.seconds))
+                : "")
+            : "no attempts")
+        );
+      });
+      $("warning").textContent = warnings.join(" ");
+      $("report").value = [
+        ...results,
+        "Paired median (Gallery minus SnapIntent), n=" +
+          paired.length +
+          " — " +
+          median(paired),
+        "",
+        ...lines,
+      ].join("\n");
+      $("notice").textContent = "";
+    }
+    document.addEventListener("input", update);
+    update();
+    $("copy").onclick = async () => {
+      $("report").select();
+      try {
+        await navigator.clipboard.writeText($("report").value);
+        $("notice").textContent = "Copied.";
+      } catch {
+        $("notice").textContent = "Press Ctrl+C to copy the selected text.";
+      }
+    };
+  </script>
+</html>

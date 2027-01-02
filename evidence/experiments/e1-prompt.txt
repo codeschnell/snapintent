@@ -1,0 +1,7 @@
+Design a local schema and recovery strategy for linked screenshot blobs and tasks on a static site. Explain deletion, upgrades and partial failures.
+
+SnapIntent revision cb94dfe30f4b103b25f5b3c0bed8a634ef62711a. This is an independent read-only design experiment. Treat this prompt as the complete input. Do not run tools, change files, contact services, or look up other conversations. Return a single design memo in English of at most 350 words.
+
+Facts: Static Next.js, Dexie IndexedDB v1, shots keyed by id and indexed by uploaded, one record per image. Each record has an original Blob, text corrected in place, metadata, privacy choice, optional derived labels/vectors/caption and at most one optional task (title, due, status, created). Some older records have status suggested without confirmation. OCR and vision workers finish asynchronously. App scope: selected files only, no paid services, no accounts, no server storage, no backup/restore controls. Removing a task must keep its image. Deleting a screenshot must not leave orphaned data. Compare an embedded task with separate stores and recommend the simplest viable approach. Include stale-worker handling, storage failure, schema upgrade and verification. Distinguish refresh from losing site data.
+
+Rubric, 0–2 each: integrity (atomic lifecycle plus stale writes), privacy (covered results plus actual boundaries), migration coverage (legacy transformation plus failure recovery), complexity (trade-off plus minimum viable implementation). No code or further questions.

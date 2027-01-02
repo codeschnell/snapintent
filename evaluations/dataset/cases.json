@@ -1,0 +1,97 @@
+{
+  "Career": [
+    [
+      "Linden Labs",
+      "Research internship",
+      "Apply by 08 March 2027",
+      "2027-03-08"
+    ],
+    [
+      "Juniper Office",
+      "Hiring a junior writer",
+      "Applications close 30 Apr 2027",
+      "2027-04-30"
+    ],
+    ["Sable Systems", "Summer internship", "Apply by 05/06/27"],
+    [
+      "Fieldnote Studio",
+      "Design trainee opening",
+      "Submit resume by 1 May 2027",
+      "2027-05-01"
+    ],
+    ["Atlas Row", "Internship applications", "Apply by 18 June"]
+  ],
+  "Shopping": [
+    ["Echo Cart", "Wireless headphones", "Offer price Rs. 58,000"],
+    ["Pebble Market", "Desk lamp on sale", "Save 25 percent"],
+    ["Trail Box", "Canvas backpack", "Buy now for Rs. 2,199"],
+    ["Mint Loom", "Linen shirt discount", "Listed price Rs. 1,499"],
+    ["Cloud Shelf", "Standing desk", "Sale starts 11 May 2027"]
+  ],
+  "Learning": [
+    ["Learnline", "Java collections tutorial", "HashMap basics for beginners"],
+    ["Atlas Academy", "Algebra lesson", "Practice quadratic equations"],
+    ["Orbit School", "Photography course", "Lesson 4 - Natural light"],
+    ["Dawn Classroom", "Spanish practice", "Five everyday phrases"],
+    ["Pattern Lab", "Watercolour tutorial", "Mixing warm colours"]
+  ],
+  "Events": [
+    [
+      "Acorn Hall",
+      "Poetry workshop",
+      "Workshop on 21 Mar 2027",
+      null,
+      "2027-03-21"
+    ],
+    [
+      "Shore Stage",
+      "Sunset concert",
+      "Event on 4 April 2027",
+      null,
+      "2027-04-04"
+    ],
+    [
+      "Mist Park",
+      "Spring festival",
+      "Gates open 10 May 2027",
+      null,
+      "2027-05-10"
+    ],
+    ["River Theatre", "Film screening", "Event on 12/06/27"],
+    [
+      "Open Courtyard",
+      "Ceramics workshop",
+      "Workshop on 9 June 2027",
+      null,
+      "2027-06-09"
+    ]
+  ],
+  "Development": [
+    ["Cache.java", "Map implementation", "var map = new HashMap<>();"],
+    ["Build console", "Install dependencies", "npm install local-demo"],
+    ["Studio CLI", "Debug session", "Stack trace at line 32"],
+    ["helpers.py", "Format display name", "def format_name(value):"],
+    ["Inventory query", "Available records", "SELECT id FROM inventory"]
+  ],
+  "Expenses": [
+    ["Blue Ferry", "Payment successful", "Paid Rs. 58,000"],
+    ["Lakeview Stay", "Booking receipt", "Paid INR 64,000"],
+    ["Rail Counter", "Travel invoice", "Total due Rs. 950"],
+    ["Reed Books", "Payment successful", "Paid Rs. 720 on 12 Mar 2027"],
+    ["Desk Rental", "Monthly invoice", "Payment due 15 May 2027", "2027-05-15"]
+  ],
+  "Personal": [
+    ["Weekend plans", "Family picnic", "Bring the blue blanket"],
+    ["Home notes", "Birthday gift ideas", "A handmade notebook"],
+    ["Coast itinerary", "Summer vacation", "Pack sunscreen and hats"],
+    ["Private notes", "Anniversary ideas", "Make a photo album"],
+    ["Kitchen board", "Family favourites", "Mango and coconut rice"]
+  ],
+  "Uncertain": [
+    ["Saved item", "Reference 42", "Rs. 60,000"],
+    ["Notice board", "Workshop or internship?", "Choose one option"],
+    ["Quick note", "Friday afternoon", "03/04/27"],
+    ["Reading list", "Concert and course", "Two links saved"],
+    ["Draft", "Remember this", "More details soon"]
+  ]
+}
